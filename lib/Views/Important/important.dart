@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:zakkiyah_admin_app/Views/home/tile_items_screen.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
+import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
 class ImportantScreen extends StatelessWidget {
@@ -94,17 +96,22 @@ class ImportantScreen extends StatelessWidget {
       ],
     ),
     _ImportantCategoryData(
-      label: 'Days',
-      imagePath: AppImages.days,
+      label: 'Weather',
+      imagePath: AppImages.weatherSunny,
       labelColor: Color(0xFF80D4F5),
       items: <TileItemData>[
-        TileItemData(title: 'Monday', imagePath: AppImages.dailyRoutineWakingUp),
-        TileItemData(title: 'Tuesday', imagePath: AppImages.dailyRoutineBrushingTeeth),
-        TileItemData(title: 'Wednesday', imagePath: AppImages.dailyRoutineGettingDressed),
-        TileItemData(title: 'Thursday', imagePath: AppImages.dailyRoutineEatingBreakfast),
-        TileItemData(title: 'Friday', imagePath: AppImages.dailyRoutineGoingToSchool),
-        TileItemData(title: 'Saturday', imagePath: AppImages.dailyRoutineStudying),
-        TileItemData(title: 'Sunday', imagePath: AppImages.dailyRoutinePlaying),
+        TileItemData(title: 'Sunny', imagePath: AppImages.weatherSunny),
+        TileItemData(title: 'Cloudy', imagePath: AppImages.weatherCloudy),
+        TileItemData(title: 'Rainy', imagePath: AppImages.weatherRainy),
+        TileItemData(title: 'Snowy', imagePath: AppImages.weatherSnowy),
+        TileItemData(title: 'Windy', imagePath: AppImages.weatherWindy),
+        TileItemData(title: 'Foggy', imagePath: AppImages.weatherFoggy),
+        TileItemData(title: 'Lightning', imagePath: AppImages.weatherLightning),
+        TileItemData(title: 'Partly Cloudy', imagePath: AppImages.weatherPartlyCloudy),
+        TileItemData(title: 'Tornado', imagePath: AppImages.weatherTornado),
+        TileItemData(title: 'Hot', imagePath: AppImages.weatherHot),
+        TileItemData(title: 'Cold', imagePath: AppImages.weatherCold),
+        TileItemData(title: 'Foresty', imagePath: AppImages.weatherForesty),
       ],
     ),
     _ImportantCategoryData(
@@ -162,14 +169,14 @@ class ImportantScreen extends StatelessWidget {
       imagePath: AppImages.sports,
       labelColor: Color(0xFFC6AAFF),
       items: <TileItemData>[
-        TileItemData(title: 'Football', imagePath: AppImages.learn),
-        TileItemData(title: 'Cricket', imagePath: AppImages.learn),
-        TileItemData(title: 'Basketball', imagePath: AppImages.learn),
-        TileItemData(title: 'Tennis', imagePath: AppImages.learn),
-        TileItemData(title: 'Volleyball', imagePath: AppImages.learn),
-        TileItemData(title: 'Badminton', imagePath: AppImages.learn),
-        TileItemData(title: 'Swimming', imagePath: AppImages.learn),
-        TileItemData(title: 'Running', imagePath: AppImages.learn),
+        TileItemData(title: 'American Football', imagePath: AppImages.sportAmericanFootball),
+        TileItemData(title: 'Soccer', imagePath: AppImages.sportSoccer),
+        TileItemData(title: 'Basket ball', imagePath: AppImages.sportBasketball),
+        TileItemData(title: 'Tennis', imagePath: AppImages.sportTennis),
+        TileItemData(title: 'Volley ball', imagePath: AppImages.sportVolleyball),
+        TileItemData(title: 'Golf', imagePath: AppImages.sportGolf),
+        TileItemData(title: 'Hockey', imagePath: AppImages.sportHockey),
+        TileItemData(title: 'Karate', imagePath: AppImages.sportKarate),
       ],
     ),
     _ImportantCategoryData(
@@ -177,14 +184,14 @@ class ImportantScreen extends StatelessWidget {
       imagePath: AppImages.birds,
       labelColor: Color(0xFFFFCB6B),
       items: <TileItemData>[
-        TileItemData(title: 'Parrot', imagePath: AppImages.read),
-        TileItemData(title: 'Sparrow', imagePath: AppImages.read),
-        TileItemData(title: 'Eagle', imagePath: AppImages.read),
-        TileItemData(title: 'Pigeon', imagePath: AppImages.read),
-        TileItemData(title: 'Crow', imagePath: AppImages.read),
-        TileItemData(title: 'Peacock', imagePath: AppImages.read),
-        TileItemData(title: 'Owl', imagePath: AppImages.read),
-        TileItemData(title: 'Duck', imagePath: AppImages.read),
+        TileItemData(title: 'Parrot', imagePath: AppImages.birdParrot),
+        TileItemData(title: 'Eagle', imagePath: AppImages.birdEagle),
+        TileItemData(title: 'Pigeon', imagePath: AppImages.birdPigeon),
+        TileItemData(title: 'Owl', imagePath: AppImages.birdOwl),
+        TileItemData(title: 'Duck', imagePath: AppImages.birdDuck),
+        TileItemData(title: 'Flamingo', imagePath: AppImages.birdFlamingo),
+        TileItemData(title: 'Humming bird', imagePath: AppImages.birdHummingbird),
+        TileItemData(title: 'Wood pecker', imagePath: AppImages.birdWoodpecker),
       ],
     ),
     _ImportantCategoryData(
@@ -192,14 +199,14 @@ class ImportantScreen extends StatelessWidget {
       imagePath: AppImages.jobs,
       labelColor: Color(0xFFBEE08B),
       items: <TileItemData>[
-        TileItemData(title: 'Teacher', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Doctor', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Nurse', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Police', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Firefighter', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Chef', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Farmer', imagePath: AppImages.kidConversation),
-        TileItemData(title: 'Driver', imagePath: AppImages.kidConversation),
+        TileItemData(title: 'Teacher', imagePath: AppImages.jobTeacher),
+        TileItemData(title: 'Doctor', imagePath: AppImages.jobDoctor),
+        TileItemData(title: 'Fire fighter', imagePath: AppImages.jobFirefighter),
+        TileItemData(title: 'Astronaut', imagePath: AppImages.jobAstronaut),
+        TileItemData(title: 'Flight Attendant', imagePath: AppImages.jobFlightAttendant),
+        TileItemData(title: 'Hair dresser', imagePath: AppImages.jobHairdresser),
+        TileItemData(title: 'Journalist', imagePath: AppImages.jobJournalist),
+        TileItemData(title: 'Scientist', imagePath: AppImages.jobScientist),
       ],
     ),
     _ImportantCategoryData(
@@ -207,14 +214,14 @@ class ImportantScreen extends StatelessWidget {
       imagePath: AppImages.sentences,
       labelColor: Color(0xFF82D9F5),
       items: <TileItemData>[
-        TileItemData(title: 'Rough', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Smooth', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Soft', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Hard', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Wet', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Dry', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Hot', imagePath: AppImages.shapeCircle),
-        TileItemData(title: 'Cold', imagePath: AppImages.shapeCircle),
+        TileItemData(title: 'Please', imagePath: AppImages.sentencePlease),
+        TileItemData(title: 'Help', imagePath: AppImages.sentenceHelp),
+        TileItemData(title: 'Stop', imagePath: AppImages.sentenceStop),
+        TileItemData(title: 'Yes', imagePath: AppImages.sentenceYes),
+        TileItemData(title: 'No', imagePath: AppImages.sentenceNo),
+        TileItemData(title: 'I Love You', imagePath: AppImages.sentenceILoveYou),
+        TileItemData(title: 'More', imagePath: AppImages.sentenceMore),
+        TileItemData(title: 'Clean', imagePath: AppImages.sentenceClean),
       ],
     ),
     _ImportantCategoryData(
@@ -222,14 +229,12 @@ class ImportantScreen extends StatelessWidget {
       imagePath: AppImages.importanttt,
       labelColor: Color(0xFFFF9CB6),
       items: <TileItemData>[
-        TileItemData(title: 'Help Me', imagePath: AppImages.importantt),
-        TileItemData(title: 'Call Mom', imagePath: AppImages.importantt),
-        TileItemData(title: 'Call Dad', imagePath: AppImages.importantt),
-        TileItemData(title: 'I am Lost', imagePath: AppImages.importantt),
-        TileItemData(title: 'Emergency', imagePath: AppImages.importantt),
-        TileItemData(title: 'Need Water', imagePath: AppImages.importantt),
-        TileItemData(title: 'Need Food', imagePath: AppImages.importantt),
-        TileItemData(title: 'Need Rest', imagePath: AppImages.importantt),
+        TileItemData(title: 'Help Me', imagePath: AppImages.importantHelpMe),
+        TileItemData(title: 'I am Happy', imagePath: AppImages.importantImHappy),
+        TileItemData(title: 'I am Sad', imagePath: AppImages.importantImSad),
+        TileItemData(title: 'Later', imagePath: AppImages.importantLater),
+        TileItemData(title: "Let's Play", imagePath: AppImages.importantLetsPlay),
+        TileItemData(title: 'Thank You', imagePath: AppImages.importantThankYou),
       ],
     ),
   ];
@@ -237,52 +242,25 @@ class ImportantScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEDEDED),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      endDrawer: const AppMenuDrawer(),
       body: SafeArea(
         child: ResponsiveFrame(
           tabletMaxWidth: 1300,
           child: Column(
             children: <Widget>[
-              Container(
-                height: 56.h,
-                color: Colors.black,
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Row(
+              AppScreenHeader(
+                topBarHeight: 56,
+                topBarPadding: EdgeInsets.symmetric(horizontal: 8.w),
+                titleContent: Row(
                   children: <Widget>[
-                    Text('Home', style: TextStyle(color: Colors.white, fontSize: 20.sp)),
+                    Icon(Icons.home, size: 18.w),
+                    SizedBox(width: 6.w),
+                    Text('Home', style: TextStyle(fontSize: 20.sp)),
                     SizedBox(width: 12.w),
-                    Text('Important', style: TextStyle(color: Colors.white, fontSize: 20.sp)),
-                    const Spacer(),
-                    Icon(Icons.menu, color: Colors.white, size: 24.w),
-                  ],
-                ),
-              ),
-              Container(
-                height: 80.h,
-                color: const Color(0xFF63CCF8),
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 24.r,
-                      backgroundColor: Colors.white,
-                      child: ClipOval(
-                        child: Image.asset(
-                          AppImages.homeAvatar,
-                          width: 64.w,
-                          height: 64.w,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              Icon(Icons.person, size: 16.w, color: Colors.blueGrey),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text('Good Morning Zakkiyah!', style: TextStyle(fontSize: 22.sp)),
-                    const Spacer(),
-                    Icon(Icons.volume_up_outlined, size: 30.w, color: Colors.black),
-                    SizedBox(width: 8.w),
-                    Icon(Icons.help_outline, size: 30.w, color: Colors.black),
+                    Icon(Icons.label_outline, size: 18.w),
+                    SizedBox(width: 6.w),
+                    Text('Important', style: TextStyle(fontSize: 20.sp)),
                   ],
                 ),
               ),
@@ -325,28 +303,50 @@ class ImportantScreen extends StatelessWidget {
   }
 
   Widget _leftRail(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: 92.w,
       decoration: BoxDecoration(
-        color: const Color(0xFFE3E3E3),
+        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE3E3E3),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Column(
         children: <Widget>[
           SizedBox(height: 8.h),
           _railIcon(
+            context: context,
             icon: Icons.arrow_back,
             label: 'Back',
             onTap: () => Navigator.pop(context),
           ),
           SizedBox(height: 8.h),
-          _railIcon(icon: Icons.search, label: 'Search', onTap: () {}),
+          _railIcon(
+            context: context,
+            icon: Icons.search,
+            label: 'Search',
+            onTap: () {},
+          ),
           SizedBox(height: 8.h),
-          _railIcon(icon: Icons.menu_book, label: 'Tutorial', onTap: () {}),
+          _railIcon(
+            context: context,
+            icon: Icons.menu_book,
+            label: 'Tutorial',
+            onTap: () {},
+          ),
           const Spacer(),
-          _railIcon(icon: Icons.arrow_back_ios, label: 'Prev', onTap: () {}),
+          _railIcon(
+            context: context,
+            icon: Icons.arrow_back_ios,
+            label: 'Prev',
+            onTap: () {},
+          ),
           SizedBox(height: 8.h),
-          _railIcon(icon: Icons.arrow_forward_ios, label: 'Next', onTap: () {}),
+          _railIcon(
+            context: context,
+            icon: Icons.arrow_forward_ios,
+            label: 'Next',
+            onTap: () {},
+          ),
           SizedBox(height: 8.h),
         ],
       ),
@@ -354,10 +354,12 @@ class ImportantScreen extends StatelessWidget {
   }
 
   Widget _railIcon({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8.r),
@@ -365,14 +367,20 @@ class ImportantScreen extends StatelessWidget {
         width: 64.w,
         padding: EdgeInsets.symmetric(vertical: 8.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
+          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Column(
           children: <Widget>[
-            Icon(icon, size: 22.w, color: Colors.black54),
+            Icon(icon, size: 22.w, color: isDark ? Colors.white70 : Colors.black54),
             SizedBox(height: 3.h),
-            Text(label, style: TextStyle(fontSize: 10.sp)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.sp,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
           ],
         ),
       ),

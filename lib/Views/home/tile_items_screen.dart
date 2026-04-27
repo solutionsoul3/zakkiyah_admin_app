@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
+import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
 class TileItemsScreen extends StatefulWidget {
@@ -52,68 +54,19 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      endDrawer: const AppMenuDrawer(),
       body: SafeArea(
         child: ResponsiveFrame(
           tabletMaxWidth: 1300,
           child: Column(
             children: <Widget>[
-              Container(
-                height: 56.h,
-                color: Colors.black,
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: (widget.breadcrumbTitles ?? <String>['Home', widget.title])
-                              .map(
-                                (String title) => Padding(
-                                  padding: EdgeInsets.only(right: 12.w),
-                                  child: Text(
-                                    title,
-                                    style: TextStyle(color: Colors.white, fontSize: 20.sp),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.menu, color: Colors.white, size: 24.w),
-                  ],
-                ),
-
-              ),
-              Container(
-                height: 80.h,
-                color: const Color(0xFF63CCF8),
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 24.r,
-                      backgroundColor: Colors.white,
-                      child: ClipOval(
-                        child: Image.asset(
-                          AppImages.homeAvatar,
-                          width: 64.w,
-                          height: 64.w,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              Icon(Icons.person, size: 16.w, color: Colors.blueGrey),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text('Good Morning Zakkiyah!', style: TextStyle(fontSize: 22.sp)),
-                    const Spacer(),
-                    Icon(Icons.volume_up_outlined, size: 30.w, color: Colors.black),
-                    SizedBox(width: 8.w),
-                    Icon(Icons.help_outline, size: 30.w, color: Colors.black),
-                  ],
+              AppScreenHeader(
+                topBarHeight: 56,
+                topBarPadding: EdgeInsets.symmetric(horizontal: 8.w),
+                titleContent: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: _buildBreadcrumbs()),
                 ),
               ),
               Expanded(
@@ -160,9 +113,10 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   }
 
   Widget _itemCard(TileItemData item, int index) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFAFAFA),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Column(
@@ -186,7 +140,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => Icon(
                   Icons.image_outlined,
-                  color: Colors.black45,
+                  color: isDark ? Colors.white54 : Colors.black45,
                   size: 34.w,
                 ),
               ),
@@ -196,7 +150,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
             width: double.infinity,
             padding: EdgeInsets.symmetric(vertical: 8.h),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F0F0),
+              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(14.r),
                 bottomRight: Radius.circular(14.r),
@@ -205,12 +159,165 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
             child: Text(
               item.title,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white : Colors.black,
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildBreadcrumbs() {
+    final List<String> titles = widget.breadcrumbTitles ?? <String>['Home', widget.title];
+    return List<Widget>.generate(titles.length, (int index) {
+      final bool isActive = index == titles.length - 1;
+      final String? imagePath = _breadcrumbAssetForTitle(titles[index]);
+      return Padding(
+        padding: EdgeInsets.only(right: 10.w),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: isActive ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (imagePath != null)
+                Image.asset(
+                  imagePath,
+                  width: 18.w,
+                  height: 18.w,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.label_outline,
+                    color: isActive ? Colors.black : Colors.white,
+                    size: 18.w,
+                  ),
+                )
+              else
+                Icon(
+                  Icons.label_outline,
+                  color: isActive ? Colors.black : Colors.white,
+                  size: 18.w,
+                ),
+              SizedBox(width: 6.w),
+              Text(
+                titles[index],
+                style: TextStyle(
+                  color: isActive ? Colors.black : Colors.white,
+                  fontSize: 20.sp,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  String? _breadcrumbAssetForTitle(String title) {
+    switch (title.toLowerCase()) {
+      case 'home':
+        return AppImages.homeAvatar;
+      case 'talk':
+        return AppImages.talk;
+      case 'schedule':
+        return AppImages.schedule;
+      case 'type':
+        return AppImages.type;
+      case 'media':
+        return AppImages.media;
+      case 'therapy':
+        return AppImages.therapy;
+      case 'draw':
+        return AppImages.draw;
+      case 'learn':
+        return AppImages.learn;
+      case 'read':
+        return AppImages.read;
+      case 'shapes':
+        return AppImages.shapes;
+      case 'daily routine':
+        return AppImages.dailyRoutine;
+      case 'alphabet':
+        return AppImages.alphabet;
+      case 'numbers':
+        return AppImages.numbers;
+      case 'colors':
+        return AppImages.colors;
+      case 'sign language':
+        return AppImages.signLanguage;
+      case 'feelings':
+        return AppImages.feelings;
+      case 'important':
+        return AppImages.important;
+      case 'conversational phrases':
+        return AppImages.conversationalPhrases;
+      case 'daily activities':
+        return AppImages.dailyActivities;
+      case 'icu communication':
+        return AppImages.kidConversation;
+      case 'emergency response':
+        return AppImages.emergencyResponse;
+      case 'simple communication':
+        return AppImages.simpleCommunication;
+      case 'mental health':
+        return AppImages.mentalHealth;
+      case 'pain scale':
+        return AppImages.planSchedule;
+      case 'animal':
+        return AppImages.animal;
+      case 'fruits':
+        return AppImages.fruits;
+      case 'vegetable':
+        return AppImages.vegetable;
+      case 'seasons':
+        return AppImages.seasons;
+      case 'weather':
+        return AppImages.weatherSunny;
+      case 'months':
+        return AppImages.month;
+      case 'body parts':
+        return AppImages.bodyparts;
+      case 'sports':
+        return AppImages.sports;
+      case 'birds':
+        return AppImages.birds;
+      case 'jobs':
+        return AppImages.jobs;
+      case 'sentences':
+        return AppImages.sentences;
+      case 'snacks':
+        return AppImages.snacks;
+      case 'drinks':
+        return AppImages.drink;
+      case 'breakfast':
+        return AppImages.breakfast;
+      case 'lunch':
+        return AppImages.lunch;
+      case 'dinner':
+        return AppImages.dinner;
+      case 'restraunt':
+        return AppImages.restraunt;
+      case 'myslef':
+        return AppImages.myself;
+      case 'friends':
+        return AppImages.friends;
+      case 'family member':
+        return AppImages.familymember;
+      case 'school':
+        return AppImages.school;
+      case 'education':
+        return AppImages.education;
+      default:
+        return null;
+    }
   }
 
   Widget _circleAction(Color color, IconData icon, VoidCallback onTap) {
@@ -225,10 +332,11 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   }
 
   Widget _leftActionRail() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: 92.w,
       decoration: BoxDecoration(
-        color: const Color(0xFFE3E3E3),
+        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE3E3E3),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Column(
@@ -273,7 +381,10 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
               SizedBox(width: 6.w),
               Text(
                 '${_currentPage + 1}/${_pageItems.length}',
-                style: TextStyle(fontSize: 14.sp),
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
               ),
               SizedBox(width: 6.w),
               GestureDetector(
@@ -304,6 +415,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     required String label,
     required VoidCallback onTap,
   }) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8.r),
@@ -311,14 +423,20 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
         width: 64.w,
         padding: EdgeInsets.symmetric(vertical: 8.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF2F2F2),
+          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Column(
           children: <Widget>[
-            Icon(icon, size: 22.w, color: Colors.black54),
+            Icon(icon, size: 22.w, color: isDark ? Colors.white70 : Colors.black54),
             SizedBox(height: 3.h),
-            Text(label, style: TextStyle(fontSize: 10.sp)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.sp,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
           ],
         ),
       ),

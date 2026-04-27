@@ -50,6 +50,17 @@ class AppImages {
   static const String jobs = 'assets/images/jobs.png';
   static const String sentences = 'assets/images/senetences.png';
   static const String importanttt = 'assets/images/importanttt.png';
+  static const String snacks = 'assets/images/snacks.png';
+  static const String drink = 'assets/images/drink.png';
+  static const String breakfast = 'assets/images/breakfast.png';
+  static const String lunch = 'assets/images/lunch.png';
+  static const String dinner = 'assets/images/dinner.png';
+  static const String restraunt = 'assets/images/restraunt.png';
+  static const String myself = 'assets/images/myself.png';
+  static const String friends = 'assets/images/friends.png';
+  static const String familymember = 'assets/images/family.png';
+  static const String school = 'assets/images/school.png';
+  static const String education = 'assets/images/education.png';
   // Shapes detail screen
   static const String shapeSquare = 'assets/images/shapes/square.png';
   static const String shapeTriangle = 'assets/images/shapes/triangle.png';
@@ -477,4 +488,70 @@ class AppImages {
   static const String bodyPartShoulder = 'assets/images/bodyparts/shoulder.png';
   static const String bodyPartStomach = 'assets/images/bodyparts/stomach.png';
   static const String bodyPartToes = 'assets/images/bodyparts/toes.png';
+
+  // Important sports detail screen
+  static const String sportAmericanFootball =
+      'assets/images/sports/americanfootball.png';
+  static const String sportBasketball = 'assets/images/sports/basketball.png';
+  static const String sportGolf = 'assets/images/sports/golf.png';
+  static const String sportHockey = 'assets/images/sports/hockey.png';
+  static const String sportKarate = 'assets/images/sports/karate.png';
+  static const String sportSoccer = 'assets/images/sports/soccer.png';
+  static const String sportTennis = 'assets/images/sports/tennis.png';
+  static const String sportVolleyball = 'assets/images/sports/vollyball.png';
+
+  // Important birds detail screen
+  static const String birdDuck = 'assets/images/birds/duck.png';
+  static const String birdEagle = 'assets/images/birds/eagle.png';
+  static const String birdFlamingo = 'assets/images/birds/flamingo.png';
+  static const String birdHummingbird = 'assets/images/birds/hummingbird.png';
+  static const String birdOwl = 'assets/images/birds/owl.png';
+  static const String birdParrot = 'assets/images/birds/parrot.png';
+  static const String birdPigeon = 'assets/images/birds/pigeon.png';
+  static const String birdWoodpecker = 'assets/images/birds/woodpecker.png';
+
+  // Important jobs detail screen
+  static const String jobAstronaut = 'assets/images/jobs/astronaut.png';
+  static const String jobDoctor = 'assets/images/jobs/doctor.png';
+  static const String jobFirefighter = 'assets/images/jobs/firefighter.png';
+  static const String jobFlightAttendant =
+      'assets/images/jobs/flight attendant.png';
+  static const String jobHairdresser = 'assets/images/jobs/hiardresser.png';
+  static const String jobJournalist = 'assets/images/jobs/journalist.png';
+  static const String jobScientist = 'assets/images/jobs/scientist.png';
+  static const String jobTeacher = 'assets/images/jobs/teacher.png';
+
+  // Important sentences detail screen
+  static const String sentenceClean = 'assets/images/sentences/clean.png';
+  static const String sentenceHelp = 'assets/images/sentences/help.png';
+  static const String sentenceILoveYou = 'assets/images/sentences/iloveyou.png';
+  static const String sentenceMore = 'assets/images/sentences/more.png';
+  static const String sentenceNo = 'assets/images/sentences/no.png';
+  static const String sentencePlease = 'assets/images/sentences/please.png';
+  static const String sentenceStop = 'assets/images/sentences/stop.png';
+  static const String sentenceYes = 'assets/images/sentences/yes.png';
+
+  // Important quick phrases detail screen
+  static const String importantHelpMe = 'assets/images/important/helpme.png';
+  static const String importantImHappy = 'assets/images/important/imhappy.png';
+  static const String importantImSad = 'assets/images/important/imsad.png';
+  static const String importantLater = 'assets/images/important/later.png';
+  static const String importantLetsPlay = 'assets/images/important/letsplay.png';
+  static const String importantThankYou = 'assets/images/important/thankyou.png';
+
+  // Important weather detail screen
+  static const String weatherCloudy = 'assets/images/weather/cloudy.png';
+  static const String weatherCold = 'assets/images/weather/cold.png';
+  static const String weatherFoggy = 'assets/images/weather/foggy.png';
+  static const String weatherForesty = 'assets/images/weather/foresty.png';
+  static const String weatherHot = 'assets/images/weather/hot.png';
+  static const String weatherLightning = 'assets/images/weather/lightning.png';
+  static const String weatherPartlyCloudy =
+      'assets/images/weather/partlycloudy.png';
+  static const String weatherRainy = 'assets/images/weather/rainy.png';
+  static const String weatherSnowy = 'assets/images/weather/snowy.png';
+  static const String weatherSunny = 'assets/images/weather/sunny.png';
+  static const String weatherTornado = 'assets/images/weather/torando.png';
+  static const String weatherWindy = 'assets/images/weather/windy.png';
+  static const String speak = 'assets/images/speak.png';
 }

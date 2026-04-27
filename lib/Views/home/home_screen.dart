@@ -27,6 +27,7 @@ import 'package:zakkiyah_admin_app/Views/Therapy/therapy.dart';
 import 'package:zakkiyah_admin_app/Views/Type/type.dart';
 import 'package:zakkiyah_admin_app/constants/Colors/colors.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -95,56 +96,23 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       key: _scaffoldKey,
       endDrawer: _HomeMenuDrawer(),
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ResponsiveFrame(
           tabletMaxWidth: 1200,
           child: Column(
             children: <Widget>[
-              Container(
-                height: 64.h,
-                color: Colors.black,
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                child: Row(
+              AppScreenHeader(
+                topBarHeight: 64,
+                topBarPadding: EdgeInsets.symmetric(horizontal: 12.w),
+                titleContent: Row(
                   children: <Widget>[
+                    Icon(Icons.home, size: 22.w),
+                    SizedBox(width: 6.w),
                     Text(
                       'Home',
-                      style: TextStyle(color: Colors.white, fontSize: 24.sp),
+                      style: TextStyle(fontSize: 24.sp),
                     ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-                      child: Icon(Icons.menu, size: 24.w, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                height: 80.h,
-                color: const Color(0xFF63CCF8),
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 24.r,
-                      backgroundColor: Colors.white,
-                      child: ClipOval(
-                        child: Image.asset(
-                          AppImages.homeAvatar,
-                          width: 64.w,
-                          height: 64.w,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              Icon(Icons.person, size: 16.w, color: Colors.blueGrey),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text('Good Morning Zakkiyah!', style: TextStyle(fontSize: 22.sp)),
-                    const Spacer(),
-                    Icon(Icons.volume_up_outlined, size: 30.w, color: Colors.black),
-                    SizedBox(width: 8.w),
-                    Icon(Icons.help_outline, size: 30.w, color: Colors.black),
                   ],
                 ),
               ),

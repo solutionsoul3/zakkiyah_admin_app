@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:zakkiyah_admin_app/Routes/routes.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/controllers/theme_controller.dart';
+import 'package:zakkiyah_admin_app/widgets/menu_drawer_button.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
 enum SettingsTab { display, profile, usageControl }
@@ -17,6 +19,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  final ThemeController _themeController = Get.find<ThemeController>();
   late SettingsTab _selectedTab;
   String _appSize = 'Medium';
   String _appAlignment = 'Left';
@@ -33,6 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab;
+    _theme = _themeController.isDarkMode ? 'Dark' : 'Light';
   }
 
   @override
@@ -44,6 +48,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color pageBg = isDark ? const Color(0xFF121212) : const Color(0xFFF4F4F4);
     return Scaffold(
       endDrawer: _SettingsDrawer(),
       body: SafeArea(
@@ -55,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _subHeader(),
               Expanded(
                 child: Container(
-                  color: const Color(0xFFF4F4F4),
+                  color: pageBg,
                   padding: EdgeInsets.all(14.w),
                   child: LayoutBuilder(
                     builder: (_, BoxConstraints constraints) {
@@ -110,23 +116,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const Spacer(),
-          Builder(
-            builder: (BuildContext context) {
-              return GestureDetector(
-                onTap: () => Scaffold.of(context).openEndDrawer(),
-                child: Icon(Icons.menu, size: 24.w, color: Colors.white),
-              );
-            },
-          ),
+          const MenuDrawerButton(),
         ],
       ),
     );
   }
 
   Widget _subHeader() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      color: const Color(0xFFECECEC),
+      color: isDark ? const Color(0xFF1B1B1B) : const Color(0xFFECECEC),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
       child: Container(
         width: 135.w,
@@ -149,9 +149,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _leftMenu() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Column(
@@ -166,6 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _menuTile(String text, SettingsTab tab, IconData icon) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool active = _selectedTab == tab;
     return InkWell(
       onTap: () => setState(() => _selectedTab = tab),
@@ -173,17 +175,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
         width: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF8B8DE8) : Colors.transparent,
+          color: active
+              ? (isDark ? const Color(0xFF5E61D8) : const Color(0xFF8B8DE8))
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(6.r),
         ),
         child: Row(
           children: <Widget>[
-            Icon(icon, color: active ? Colors.white : Colors.black54, size: 18.w),
+            Icon(
+              icon,
+              color: active ? Colors.white : (isDark ? Colors.white70 : Colors.black54),
+              size: 18.w,
+            ),
             SizedBox(width: 8.w),
             Text(
               text,
               style: TextStyle(
-                color: active ? Colors.white : Colors.black87,
+                color: active ? Colors.white : (isDark ? Colors.white : Colors.black87),
                 fontSize: 13.sp,
               ),
             ),
@@ -205,6 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _displayContent() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,10 +249,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   height: 80.h,
                   width: 120.w,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6E6E6),
+                    color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE6E6E6),
                     borderRadius: BorderRadius.circular(6.r),
                   ),
-                  child: const Icon(Icons.grid_view, color: Colors.white54),
+                  child: Icon(
+                    Icons.grid_view,
+                    color: isDark ? Colors.white70 : Colors.white54,
+                  ),
                 ),
               ],
             ),
@@ -344,7 +356,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _usernameController.text,
                 style: TextStyle(
                   fontSize: 22.sp,
-                  color: Colors.black87,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white
+                      : Colors.black87,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -399,7 +413,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SizedBox(height: 8.h),
           Text(
             'Configure limits, session duration, and guidance preferences.',
-            style: TextStyle(fontSize: 13.sp, color: Colors.black87),
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : Colors.black87,
+            ),
           ),
           SizedBox(height: 14.h),
           SwitchListTile(
@@ -420,11 +439,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _sectionCard({required Widget child}) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: child,
@@ -432,12 +452,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _sectionTitle(String text) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Text(
       text,
       style: TextStyle(
         fontWeight: FontWeight.w500,
         fontSize: 18.sp,
-        color: Colors.black87,
+        color: isDark ? Colors.white : Colors.black87,
       ),
     );
   }
@@ -471,21 +492,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _themeButton(String name, IconData icon) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool selected = _theme == name;
     return InkWell(
-      onTap: () => setState(() => _theme = name),
+      onTap: () {
+        setState(() => _theme = name);
+        if (name == 'Dark') {
+          _themeController.setDarkMode();
+        } else {
+          _themeController.setLightMode();
+        }
+      },
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFFC247) : const Color(0xFFF2F2F2),
+          color: selected
+              ? const Color(0xFFFFC247)
+              : (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F2F2)),
           borderRadius: BorderRadius.circular(6.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 22.w),
+            Icon(icon, size: 22.w, color: isDark ? Colors.white : Colors.black),
             SizedBox(width: 6.w),
-            Text(name),
+            Text(
+              name,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+            ),
           ],
         ),
       ),
@@ -496,9 +530,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required TextEditingController controller,
     required bool editable,
   }) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F6F6),
+        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF6F6F6),
         borderRadius: BorderRadius.circular(6.r),
       ),
       child: TextField(
@@ -512,10 +547,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           suffixIcon: Icon(
             Icons.edit,
             size: 18.w,
-            color: editable ? const Color(0xFF66D5FD) : Colors.black38,
+            color: editable
+                ? const Color(0xFF66D5FD)
+                : (isDark ? Colors.white38 : Colors.black38),
           ),
         ),
-        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w400),
+        style: TextStyle(
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w400,
+          color: isDark ? Colors.white : Colors.black,
+        ),
       ),
     );
   }
