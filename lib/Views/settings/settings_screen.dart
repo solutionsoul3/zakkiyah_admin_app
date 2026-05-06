@@ -3,16 +3,35 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:zakkiyah_admin_app/Routes/routes.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/controllers/home_apps_controller.dart';
 import 'package:zakkiyah_admin_app/controllers/theme_controller.dart';
 import 'package:zakkiyah_admin_app/widgets/menu_drawer_button.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
-enum SettingsTab { display, profile, usageControl }
+enum SettingsTab {
+  display,
+  profile,
+  usageControl,
+  apps,
+  layout,
+  cardBehavior,
+  sound,
+  languageVoice,
+  accessories,
+  device,
+  accountPrivacy,
+  help,
+}
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, this.initialTab = SettingsTab.display});
+  const SettingsScreen({
+    super.key,
+    this.initialTab = SettingsTab.display,
+    this.drawerSectionMode = false,
+  });
 
   final SettingsTab initialTab;
+  final bool drawerSectionMode;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -20,6 +39,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final ThemeController _themeController = Get.find<ThemeController>();
+  final HomeAppsController _homeAppsController = Get.find<HomeAppsController>();
   late SettingsTab _selectedTab;
   String _appSize = 'Medium';
   String _appAlignment = 'Left';
@@ -58,34 +78,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             children: <Widget>[
               _topBar(),
-              _subHeader(),
+              if (!widget.drawerSectionMode) _subHeader(),
               Expanded(
                 child: Container(
                   color: pageBg,
                   padding: EdgeInsets.all(14.w),
-                  child: LayoutBuilder(
-                    builder: (_, BoxConstraints constraints) {
-                      final bool wide = constraints.maxWidth >= 760;
-                      if (!wide) {
-                        return SingleChildScrollView(
-                          child: Column(
-                            children: <Widget>[
-                              _leftMenu(),
-                              SizedBox(height: 12.h),
-                              _content(),
-                            ],
-                          ),
-                        );
-                      }
-                      return Row(
-                        children: <Widget>[
-                          SizedBox(width: 200.w, child: _leftMenu()),
-                          SizedBox(width: 14.w),
-                          Expanded(child: _content()),
-                        ],
-                      );
-                    },
-                  ),
+                  child: widget.drawerSectionMode
+                      ? SingleChildScrollView(child: _content())
+                      : LayoutBuilder(
+                          builder: (_, BoxConstraints constraints) {
+                            final bool wide = constraints.maxWidth >= 760;
+                            if (!wide) {
+                              return SingleChildScrollView(
+                                child: Column(
+                                  children: <Widget>[
+                                    _leftMenu(),
+                                    SizedBox(height: 12.h),
+                                    _content(),
+                                  ],
+                                ),
+                              );
+                            }
+                            return Row(
+                              children: <Widget>[
+                                SizedBox(width: 200.w, child: _leftMenu()),
+                                SizedBox(width: 14.w),
+                                Expanded(child: _content()),
+                              ],
+                            );
+                          },
+                        ),
                 ),
               ),
             ],
@@ -104,11 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Row(
         children: <Widget>[
           Text(
-            _selectedTab == SettingsTab.display
-                ? 'Display'
-                : _selectedTab == SettingsTab.profile
-                    ? 'Profile'
-                    : 'Usage Control',
+            _tabTitle(_selectedTab),
             style: TextStyle(
               color: Colors.white,
               fontSize: 22.sp,
@@ -161,6 +179,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _menuTile('Display', SettingsTab.display, Icons.desktop_windows_outlined),
           _menuTile('Profile', SettingsTab.profile, Icons.person_outline),
           _menuTile('Usage Control', SettingsTab.usageControl, Icons.speed_outlined),
+          _menuTile('Manage Apps', SettingsTab.apps, Icons.apps_outlined),
+          _menuTile('Layout', SettingsTab.layout, Icons.grid_view_outlined),
+          _menuTile('Card Behavior', SettingsTab.cardBehavior, Icons.view_carousel_outlined),
+          _menuTile('Sound', SettingsTab.sound, Icons.volume_up_outlined),
+          _menuTile('Language & Voice', SettingsTab.languageVoice, Icons.record_voice_over_outlined),
+          _menuTile('Accessories', SettingsTab.accessories, Icons.settings_input_component_outlined),
+          _menuTile('Device', SettingsTab.device, Icons.devices_other_outlined),
+          _menuTile('Account & Privacy', SettingsTab.accountPrivacy, Icons.privacy_tip_outlined),
+          _menuTile('Help', SettingsTab.help, Icons.help_outline),
         ],
       ),
     );
@@ -209,6 +236,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return _profileContent();
       case SettingsTab.usageControl:
         return _usageControlContent();
+      case SettingsTab.apps:
+        return _appsContent();
+      case SettingsTab.layout:
+        return _layoutContent();
+      case SettingsTab.cardBehavior:
+        return _cardBehaviorContent();
+      case SettingsTab.sound:
+        return _soundContent();
+      case SettingsTab.languageVoice:
+        return _languageVoiceContent();
+      case SettingsTab.accessories:
+        return _accessoriesContent();
+      case SettingsTab.device:
+        return _deviceContent();
+      case SettingsTab.accountPrivacy:
+        return _accountPrivacyContent();
+      case SettingsTab.help:
+        return _helpContent();
+    }
+  }
+
+  String _tabTitle(SettingsTab tab) {
+    switch (tab) {
+      case SettingsTab.display:
+        return 'Display';
+      case SettingsTab.profile:
+        return 'Profile';
+      case SettingsTab.usageControl:
+        return 'Usage Control';
+      case SettingsTab.apps:
+        return 'Manage Apps';
+      case SettingsTab.layout:
+        return 'Layout';
+      case SettingsTab.cardBehavior:
+        return 'Card Behavior';
+      case SettingsTab.sound:
+        return 'Sound';
+      case SettingsTab.languageVoice:
+        return 'Language and Voices';
+      case SettingsTab.accessories:
+        return 'Accessories';
+      case SettingsTab.device:
+        return 'Device';
+      case SettingsTab.accountPrivacy:
+        return 'Account and Privacy';
+      case SettingsTab.help:
+        return 'Help';
     }
   }
 
@@ -438,6 +512,239 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _appsContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Manage Apps'),
+          SizedBox(height: 8.h),
+          Text(
+            'Lock/Unlock apps shown on Home, then press Apply.',
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : Colors.black87,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          Obx(
+            () => Column(
+              children: _homeAppsController.availableLabels.map((String label) {
+                return SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(label),
+                  subtitle: Text(
+                    _homeAppsController.isEnabled(label) ? 'Unlocked' : 'Locked',
+                  ),
+                  value: _homeAppsController.isEnabled(label),
+                  onChanged: (bool value) {
+                    _homeAppsController.setEnabled(label, value);
+                  },
+                );
+              }).toList(),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF66D5FD),
+                foregroundColor: Colors.black,
+              ),
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Manage Apps changes applied')),
+                );
+              },
+              child: const Text('Apply'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _layoutContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Layout'),
+          SizedBox(height: 8.h),
+          Text('Grid alignment and button bar settings.', style: TextStyle(fontSize: 13.sp)),
+          SizedBox(height: 10.h),
+          _radioRow(<String>['Left', 'Center', 'Right'], _appAlignment, (String value) {
+            setState(() => _appAlignment = value);
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _cardBehaviorContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Card Behavior'),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Play Sound (Folders)'),
+            value: true,
+            onChanged: (_) {},
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Play Sound (Cards)'),
+            value: true,
+            onChanged: (_) {},
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Highlight Spoken Words'),
+            value: false,
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _soundContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Sound'),
+          const Text('Volume'),
+          Slider(value: 0.8, onChanged: (_) {}),
+          const Text('Tap Sound'),
+          Slider(value: 0.15, onChanged: (_) {}),
+        ],
+      ),
+    );
+  }
+
+  Widget _languageVoiceContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Language and Voices'),
+          _radioRow(<String>['English', 'Spanish'], 'English', (_) {}),
+          SizedBox(height: 8.h),
+          const Text('Set Speed'),
+          Slider(value: 0.9, onChanged: (_) {}),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Use Offline Voices Only'),
+            value: false,
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _accessoriesContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Accessories'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Keyboard'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Mouse and Pointer'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Speakers'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deviceContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('About Device'),
+          _infoRow('Software Version', 'Android OS 16 / API-36'),
+          _infoRow('Hardware ID', 'R9TX40JKYTE'),
+          _infoRow('Serial Number', '6874DTB'),
+        ],
+      ),
+    );
+  }
+
+  Widget _accountPrivacyContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Account and Privacy'),
+          const Text('Logged in as: qmoree43a'),
+          SizedBox(height: 8.h),
+          OutlinedButton(onPressed: () {}, child: const Text('Log out')),
+          SizedBox(height: 8.h),
+          const Text('Privacy options'),
+          _radioRow(<String>['Yes', 'No'], 'Yes', (_) {}),
+        ],
+      ),
+    );
+  }
+
+  Widget _helpContent() {
+    return _sectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _sectionTitle('Help'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Help Articles'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Contact Us'),
+            subtitle: const Text('(888)-274-2742'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('Call')),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Remote Support'),
+            trailing: FilledButton(onPressed: () {}, child: const Text('Grant Access')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(String title, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Row(
+        children: <Widget>[
+          Expanded(flex: 2, child: Text(title)),
+          Expanded(flex: 3, child: Text(value)),
+        ],
+      ),
+    );
+  }
+
   Widget _sectionCard({required Widget child}) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
@@ -567,7 +874,10 @@ class DisplaySettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsScreen(initialTab: SettingsTab.display);
+    return const SettingsScreen(
+      initialTab: SettingsTab.display,
+      drawerSectionMode: true,
+    );
   }
 }
 
@@ -576,7 +886,10 @@ class ProfileSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsScreen(initialTab: SettingsTab.profile);
+    return const SettingsScreen(
+      initialTab: SettingsTab.profile,
+      drawerSectionMode: true,
+    );
   }
 }
 
@@ -585,7 +898,118 @@ class UsageControlSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SettingsScreen(initialTab: SettingsTab.usageControl);
+    return const SettingsScreen(
+      initialTab: SettingsTab.usageControl,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class AppsSettingsScreen extends StatelessWidget {
+  const AppsSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.apps,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class LayoutSettingsScreen extends StatelessWidget {
+  const LayoutSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.layout,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class CardBehaviorSettingsScreen extends StatelessWidget {
+  const CardBehaviorSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.cardBehavior,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class SoundSettingsScreen extends StatelessWidget {
+  const SoundSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.sound,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class LanguageVoiceSettingsScreen extends StatelessWidget {
+  const LanguageVoiceSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.languageVoice,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class AccessoriesSettingsScreen extends StatelessWidget {
+  const AccessoriesSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.accessories,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class DeviceSettingsScreen extends StatelessWidget {
+  const DeviceSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.device,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class AccountPrivacySettingsScreen extends StatelessWidget {
+  const AccountPrivacySettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.accountPrivacy,
+      drawerSectionMode: true,
+    );
+  }
+}
+
+class HelpSettingsScreen extends StatelessWidget {
+  const HelpSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SettingsScreen(
+      initialTab: SettingsTab.help,
+      drawerSectionMode: true,
+    );
   }
 }
 
@@ -594,13 +1018,17 @@ class _SettingsDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       child: SafeArea(
-        child: Column(
+        child: Scrollbar(
+          thumbVisibility: true,
+          child: ListView(
+          padding: EdgeInsets.zero,
           children: <Widget>[
-            const DrawerHeader(
-              child: Center(
+            SizedBox(
+              height: 64,
+              child: const Center(
                 child: Text(
                   'Settings Menu',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -624,11 +1052,66 @@ class _SettingsDrawer extends StatelessWidget {
             ),
             _drawerItem(
               context,
+              icon: Icons.apps_outlined,
+              title: 'Manage Apps',
+              route: AppRoutes.settingsApps,
+            ),
+            _drawerItem(
+              context,
               icon: Icons.edit_note_outlined,
               title: 'Editor',
               route: AppRoutes.editor,
             ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.grid_view_outlined,
+              title: 'Layout',
+              route: AppRoutes.settingsLayout,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.view_carousel_outlined,
+              title: 'Card Behavior',
+              route: AppRoutes.settingsCardBehavior,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.volume_up_outlined,
+              title: 'Sound',
+              route: AppRoutes.settingsSound,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.record_voice_over_outlined,
+              title: 'Language And Voice',
+              route: AppRoutes.settingsLanguageVoice,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.settings_input_component_outlined,
+              title: 'Accessories',
+              route: AppRoutes.settingsAccessories,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.devices_other_outlined,
+              title: 'Device',
+              route: AppRoutes.settingsDevice,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.privacy_tip_outlined,
+              title: 'Account and Privacy',
+              route: AppRoutes.settingsAccountPrivacy,
+            ),
+            _drawerSettingsItem(
+              context,
+              icon: Icons.help_outline,
+              title: 'Help',
+              route: AppRoutes.settingsHelp,
+            ),
           ],
+          ),
         ),
       ),
     );
@@ -640,13 +1123,51 @@ class _SettingsDrawer extends StatelessWidget {
     required String title,
     required String route,
   }) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
+    return InkWell(
       onTap: () {
         Navigator.pop(context);
         Get.toNamed(route);
       },
+      child: SizedBox(
+        height: 32,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 12))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerSettingsItem(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String route,
+  }) {
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context);
+        Get.toNamed(route);
+      },
+      child: SizedBox(
+        height: 32,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 12))),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

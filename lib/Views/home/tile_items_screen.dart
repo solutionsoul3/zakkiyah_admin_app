@@ -4,6 +4,7 @@ import 'package:zakkiyah_admin_app/constants/images/images.dart';
 import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
 import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
+import 'package:zakkiyah_admin_app/widgets/voice_tap.dart';
 
 class TileItemsScreen extends StatefulWidget {
   const TileItemsScreen({
@@ -29,6 +30,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   final List<List<TileItemData>> _redoStack = <List<TileItemData>>[];
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  bool _isEditing = false;
   static const int _tilesPerPage = 8;
 
   @override
@@ -114,59 +116,173 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
 
   Widget _itemCard(TileItemData item, int index) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFAFAFA),
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-            child: Row(
-              children: <Widget>[
-                _circleAction(Colors.red, Icons.delete, () => _deleteItem(index)),
-                const Spacer(),
-                _circleAction(Colors.black, Icons.edit, () => _editItem(index)),
-              ],
+    final bool isMediaScreen = widget.title.toLowerCase() == 'media';
+    final bool canModifyItem = _isEditing && item.isCustom;
+    return VoiceTap(
+      announceText: item.title,
+      onTap: () async {},
+      borderRadius: BorderRadius.circular(14.r),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF202020) : const Color(0xFFFAFAFA),
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+        child: Column(
+          children: <Widget>[
+            if (canModifyItem)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                child: Row(
+                  children: <Widget>[
+                    _circleAction(
+                      color: Colors.red,
+                      icon: Icons.delete,
+                      announceText: 'Delete ${item.title}',
+                      onTap: () => _deleteItem(index),
+                    ),
+                    const Spacer(),
+                    _circleAction(
+                      color: Colors.black,
+                      icon: Icons.edit,
+                      announceText: 'Edit ${item.title}',
+                      onTap: () => _editItem(index),
+                    ),
+                  ],
+                ),
+              )
+            else
+              SizedBox(height: 10.h),
+            Expanded(
+              child: isMediaScreen
+                  ? _buildMediaPreview(item.title)
+                  : Center(
+                      child: Image.asset(
+                        item.imagePath ?? AppImages.shapes,
+                        width: 120.w,
+                        height: 120.h,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.image_outlined,
+                          color: isDark ? Colors.white54 : Colors.black45,
+                          size: 34.w,
+                        ),
+                      ),
+                    ),
             ),
-          ),
-          Expanded(
-            child: Center(
-              child: Image.asset(
-                item.imagePath ?? AppImages.shapes,
-                width: 120.w,
-                height: 120.h,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Icon(
-                  Icons.image_outlined,
-                  color: isDark ? Colors.white54 : Colors.black45,
-                  size: 34.w,
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              decoration: BoxDecoration(
+                color: isMediaScreen
+                    ? _mediaLabelBackground(item.title)
+                    : (isDark ? const Color(0xFF3C3C3C) : const Color(0xFFF0F0F0)),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(14.r),
+                  bottomRight: Radius.circular(14.r),
+                ),
+              ),
+              child: Text(
+                item.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                  color: isMediaScreen
+                      ? const Color(0xFF2F3A4A)
+                      : (isDark ? Colors.white : Colors.black),
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _mediaLabelBackground(String title) {
+    switch (title.toLowerCase()) {
+      case 'all file':
+      case 'download':
+      case 'trash':
+        return const Color(0xFFEFF4FF);
+      case 'albums':
+      case 'audio':
+        return const Color(0xFFFFF1C9);
+      case 'photos':
+      case 'videos':
+        return const Color(0xFFDCE9FF);
+      case 'drawing':
+        return const Color(0xFFD6F3FF);
+      default:
+        return const Color(0xFFF0F0F0);
+    }
+  }
+
+  Widget _buildMediaPreview(String title) {
+    final String key = title.toLowerCase();
+    final Color frameColor = key == 'albums' || key == 'audio'
+        ? const Color(0xFFFFE7A8)
+        : key == 'drawing'
+            ? const Color(0xFFCBF0FF)
+            : key == 'download' || key == 'trash'
+                ? const Color(0xFFF5F7FC)
+                : const Color(0xFFDDE9FF);
+
+    final List<Color> dots = key == 'albums' || key == 'audio'
+        ? <Color>[const Color(0xFFFFC44D), const Color(0xFFFFD97A), const Color(0xFFFFB43D)]
+        : key == 'photos' || key == 'videos'
+            ? <Color>[const Color(0xFF8E6755), const Color(0xFFB68A77), const Color(0xFFA57963)]
+            : key == 'drawing'
+                ? <Color>[const Color(0xFF77C9FF), const Color(0xFFA8E4FF), const Color(0xFF55B6EE)]
+                : <Color>[const Color(0xFF6E89A8), const Color(0xFF9FB3C9), const Color(0xFF4C6A89)];
+
+    if (key == 'download' || key == 'trash') {
+      return Center(
+        child: Container(
+          width: 120.w,
+          height: 120.h,
+          decoration: BoxDecoration(
+            color: frameColor,
+            borderRadius: BorderRadius.circular(16.r),
           ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(14.r),
-                bottomRight: Radius.circular(14.r),
+          child: Icon(
+            key == 'download' ? Icons.download_rounded : Icons.delete_outline_rounded,
+            size: 48.w,
+            color: key == 'download' ? const Color(0xFF2E7DFF) : const Color(0xFF7B8A9D),
+          ),
+        ),
+      );
+    }
+
+    return Center(
+      child: Container(
+        width: 120.w,
+        height: 120.h,
+        decoration: BoxDecoration(
+          color: frameColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        padding: EdgeInsets.all(10.w),
+        child: Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
+          alignment: WrapAlignment.center,
+          children: List<Widget>.generate(
+            6,
+            (int i) => Container(
+              width: 28.w,
+              height: 28.h,
+              decoration: BoxDecoration(
+                color: dots[i % dots.length],
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.6),
               ),
-            ),
-            child: Text(
-              item.title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : Colors.black,
-              ),
+              child: key == 'videos'
+                  ? Icon(Icons.play_arrow_rounded, size: 14.w, color: Colors.white)
+                  : null,
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -320,9 +436,16 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     }
   }
 
-  Widget _circleAction(Color color, IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
+  Widget _circleAction({
+    required Color color,
+    required IconData icon,
+    required String announceText,
+    required VoidCallback onTap,
+  }) {
+    return VoiceTap(
+      announceText: announceText,
+      onTap: () async => onTap(),
+      borderRadius: BorderRadius.circular(999.r),
       child: CircleAvatar(
         radius: 12.r,
         backgroundColor: color,
@@ -345,33 +468,48 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
           _railIcon(
             icon: Icons.arrow_back,
             label: 'Back',
+            announceText: 'Back',
             onTap: () => Navigator.pop(context),
           ),
           SizedBox(height: 8.h),
-          _railIcon(icon: Icons.add_box_outlined, label: 'Add', onTap: _addNew),
+          _railIcon(
+            icon: Icons.add_box_outlined,
+            label: 'Add',
+            announceText: 'Add item',
+            onTap: _isEditing ? _addNew : () {},
+          ),
+          SizedBox(height: 8.h),
+          _railIcon(
+            icon: _isEditing ? Icons.check_circle_outline : Icons.edit_note_outlined,
+            label: _isEditing ? 'Done' : 'Edit',
+            announceText: _isEditing ? 'Done editing' : 'Edit mode',
+            onTap: _toggleEditMode,
+          ),
           SizedBox(height: 20.h),
           _railIcon(
             icon: Icons.undo,
             label: 'Undo',
-            onTap: _undoStack.isNotEmpty ? _undo : () {},
+            announceText: 'Undo',
+            onTap: _isEditing && _undoStack.isNotEmpty ? _undo : () {},
           ),
           SizedBox(height: 20.h),
           _railIcon(
             icon: Icons.redo,
             label: 'Redo',
-            onTap: _redoStack.isNotEmpty ? _redo : () {},
+            announceText: 'Redo',
+            onTap: _isEditing && _redoStack.isNotEmpty ? _redo : () {},
           ),
           const Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              GestureDetector(
-                onTap: _currentPage > 0
-                    ? () => _pageController.previousPage(
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeInOut,
-                        )
-                    : null,
+              VoiceTap(
+                announceText: 'Previous page',
+                enabled: _currentPage > 0,
+                onTap: () async => _pageController.previousPage(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                ),
                 child: Icon(
                   Icons.chevron_left,
                   size: 20.w,
@@ -387,13 +525,13 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                 ),
               ),
               SizedBox(width: 6.w),
-              GestureDetector(
-                onTap: _currentPage < _pageItems.length - 1
-                    ? () => _pageController.nextPage(
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeInOut,
-                        )
-                    : null,
+              VoiceTap(
+                announceText: 'Next page',
+                enabled: _currentPage < _pageItems.length - 1,
+                onTap: () async => _pageController.nextPage(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                ),
                 child: Icon(
                   Icons.chevron_right,
                   size: 20.w,
@@ -413,11 +551,13 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   Widget _railIcon({
     required IconData icon,
     required String label,
+    required String announceText,
     required VoidCallback onTap,
   }) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
-      onTap: onTap,
+    return VoiceTap(
+      announceText: announceText,
+      onTap: () async => onTap(),
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
         width: 64.w,
@@ -465,23 +605,27 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   }
 
   void _deleteItem(int index) {
+    if (!_isEditing || !_items[index].isCustom) return;
     _captureStateForUndo();
     setState(() => _items.removeAt(index));
   }
 
   void _addNew() {
+    if (!_isEditing) return;
     _captureStateForUndo();
     setState(() {
       _items.add(
         TileItemData(
           title: 'New Item',
           imagePath: widget.defaultAddImagePath,
+          isCustom: true,
         ),
       );
     });
   }
 
   Future<void> _editItem(int index) async {
+    if (!_isEditing || !_items[index].isCustom) return;
     final TextEditingController controller = TextEditingController(text: _items[index].title);
     final String? updated = await showDialog<String>(
       context: context,
@@ -503,28 +647,40 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   }
 
   void _undo() {
+    if (!_isEditing) return;
     if (_undoStack.isEmpty) return;
     _redoStack.add(List<TileItemData>.from(_items));
     setState(() => _items = _undoStack.removeLast());
   }
 
   void _redo() {
+    if (!_isEditing) return;
     if (_redoStack.isEmpty) return;
     _undoStack.add(List<TileItemData>.from(_items));
     setState(() => _items = _redoStack.removeLast());
   }
+
+  void _toggleEditMode() {
+    setState(() => _isEditing = !_isEditing);
+  }
 }
 
 class TileItemData {
-  const TileItemData({required this.title, required this.imagePath});
+  const TileItemData({
+    required this.title,
+    required this.imagePath,
+    this.isCustom = false,
+  });
 
   final String title;
   final String? imagePath;
+  final bool isCustom;
 
-  TileItemData copyWith({String? title, String? imagePath}) {
+  TileItemData copyWith({String? title, String? imagePath, bool? isCustom}) {
     return TileItemData(
       title: title ?? this.title,
       imagePath: imagePath ?? this.imagePath,
+      isCustom: isCustom ?? this.isCustom,
     );
   }
 }

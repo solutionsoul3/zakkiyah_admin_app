@@ -22,6 +22,8 @@ class OnboardingTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color themeTextColor = isDark ? Colors.white : Colors.black;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -49,19 +51,19 @@ class OnboardingTemplate extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF2F3A4A),
+                  color: themeTextColor,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
-                  color: Color(0xFF8B96A6),
+                  color: themeTextColor,
                   height: 1.5,
                 ),
               ),
@@ -74,13 +76,16 @@ class OnboardingTemplate extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: onBack ?? () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFB9C6D3)),
+                        side: BorderSide(color: themeTextColor.withOpacity(0.6)),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: const Text('Previous'),
+                      child: Text(
+                        'Previous',
+                        style: TextStyle(color: themeTextColor),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

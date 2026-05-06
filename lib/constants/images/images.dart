@@ -554,4 +554,8 @@ class AppImages {
   static const String weatherTornado = 'assets/images/weather/torando.png';
   static const String weatherWindy = 'assets/images/weather/windy.png';
   static const String speak = 'assets/images/speak.png';
+
+  static const String drawing = 'assets/images/drawing.png';
+  static const String album = 'assets/images/album.png';
+  static const String photo = 'assets/images/photo.png';
 }

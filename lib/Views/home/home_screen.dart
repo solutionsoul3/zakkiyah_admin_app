@@ -25,10 +25,14 @@ import 'package:zakkiyah_admin_app/Views/SimpleCommunication/simple_communicatio
 import 'package:zakkiyah_admin_app/Views/Talk/talk.dart';
 import 'package:zakkiyah_admin_app/Views/Therapy/therapy.dart';
 import 'package:zakkiyah_admin_app/Views/Type/type.dart';
+import 'package:zakkiyah_admin_app/Views/settings/settings_screen.dart';
 import 'package:zakkiyah_admin_app/constants/Colors/colors.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/controllers/home_apps_controller.dart';
+import 'package:zakkiyah_admin_app/services/voice_service.dart';
 import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
+import 'package:zakkiyah_admin_app/widgets/voice_tap.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,10 +44,26 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final PageController _pageController = PageController();
+  final HomeAppsController _homeAppsController = Get.find<HomeAppsController>();
   int _currentPage = 0;
+  int _getCrossAxisCount(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
 
-  final List<List<_HomeTileData>> _pages = <List<_HomeTileData>>[
-    <_HomeTileData>[
+    if (width >= 1200) return 6; // large tablet landscape
+    if (width >= 900) return 5;  // tablet landscape
+    if (width >= 600) return 4;  // tablet portrait
+    return 2; // mobile
+  }
+
+  double _getChildAspectRatio(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    if (width >= 1200) return 1.2;
+    if (width >= 900) return 1.15;
+    if (width >= 600) return 1.05;
+    return 1.15;
+  }
+  final List<_HomeTileData> _allTiles = <_HomeTileData>[
       _HomeTileData('Talk', AppImages.talk, AppColors.homeTile1),
       _HomeTileData('Schedule', AppImages.schedule, AppColors.homeTile2),
       _HomeTileData('Type', AppImages.type, AppColors.homeTile3),
@@ -52,8 +72,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeTileData('Draw', AppImages.draw, AppColors.homeTile6),
       _HomeTileData('Learn', AppImages.learn, AppColors.homeTile7),
       _HomeTileData('Read', AppImages.read, AppColors.homeTile8),
-    ],
-    <_HomeTileData>[
       _HomeTileData('Shapes', AppImages.shapes, AppColors.homeTile1),
       _HomeTileData('Daily Routine', AppImages.dailyRoutine, AppColors.homeTile2),
       _HomeTileData('Alphabet', AppImages.alphabet, AppColors.homeTile3),
@@ -62,8 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeTileData('Sign Language', AppImages.signLanguage, AppColors.homeTile6),
       _HomeTileData('Feelings', AppImages.feelings, AppColors.homeTile7),
       _HomeTileData('Important', AppImages.important, AppColors.homeTile8),
-    ],
-    <_HomeTileData>[
       _HomeTileData(
         'Conversational Phrases',
         AppImages.conversationalPhrases,
@@ -80,8 +96,24 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeTileData('Mental Health', AppImages.mentalHealth, AppColors.homeTile6),
       _HomeTileData('Pain Scale', AppImages.planSchedule, AppColors.homeTile7),
       _HomeTileData('Important', AppImages.importantt, AppColors.homeTile8),
-    ],
   ];
+
+  List<List<_HomeTileData>> get _pages {
+    final Set<String> enabled = _homeAppsController.enabledLabels;
+    final List<_HomeTileData> visible = _allTiles
+        .where((tile) => enabled.contains(tile.label))
+        .toList();
+    if (visible.isEmpty) return <List<_HomeTileData>>[<_HomeTileData>[]];
+
+    const int pageSize = 8;
+    final List<List<_HomeTileData>> pages = <List<_HomeTileData>>[];
+    for (int i = 0; i < visible.length; i += pageSize) {
+      pages.add(
+        visible.sublist(i, i + pageSize > visible.length ? visible.length : i + pageSize),
+      );
+    }
+    return pages;
+  }
 
   void _goToPage(int page) {
     _pageController.animateToPage(
@@ -117,34 +149,48 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.all(10.w),
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: _pages.length,
-                    onPageChanged: (int index) => setState(() => _currentPage = index),
-                    itemBuilder: (_, int pageIndex) {
-                      final List<_HomeTileData> pageItems = _pages[pageIndex];
-                      return GridView.builder(
-                        itemCount: pageItems.length,
-                        physics: const BouncingScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 15.h,
-                          crossAxisSpacing: 15.w,
-                          childAspectRatio: 1.15,
-                        ),
-                        itemBuilder: (_, int index) {
-                          final _HomeTileData tile = pageItems[index];
-                          return _HomeTile(
-                            data: tile,
-                            onTap: () => _openTileScreen(tile.label.toLowerCase()),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
+                child: Obx(() {
+                  final List<List<_HomeTileData>> pages = _pages;
+                  if (_currentPage >= pages.length) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      setState(() => _currentPage = pages.length - 1);
+                      _pageController.jumpToPage(pages.length - 1);
+                    });
+                  }
+
+                  return Padding(
+                    padding: EdgeInsets.all(10.w),
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: pages.length,
+                      onPageChanged: (int index) => setState(() => _currentPage = index),
+                      itemBuilder: (_, int pageIndex) {
+                        final List<_HomeTileData> pageItems = pages[pageIndex];
+                        return GridView.builder(
+                          itemCount: pageItems.length,
+                          physics: const BouncingScrollPhysics(),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: _getCrossAxisCount(context),
+                            mainAxisSpacing: 15.h,
+                            crossAxisSpacing: 15.w,
+                            childAspectRatio: _getChildAspectRatio(context),
+                          ),
+                          itemBuilder: (_, int index) {
+                            final _HomeTileData tile = pageItems[index];
+                            return _HomeTile(
+                              data: tile,
+                              announceText: tile.label,
+                              onTap: () async {
+                                _openTileScreen(tile.label.toLowerCase());
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  );
+                }),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 8.h),
@@ -152,6 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: <Widget>[
                     _ArrowButton(
                       icon: Icons.arrow_back_ios_new,
+                      announceText: 'Previous page',
                       enabled: _currentPage > 0,
                       onTap: () => _goToPage(_currentPage - 1),
                     ),
@@ -173,6 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Spacer(),
                     _ArrowButton(
                       icon: Icons.arrow_forward_ios,
+                      announceText: 'Next page',
                       enabled: _currentPage < _pages.length - 1,
                       onTap: () => _goToPage(_currentPage + 1),
                       dark: true,
@@ -239,15 +287,22 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeTile extends StatelessWidget {
-  const _HomeTile({required this.data, this.onTap});
+  const _HomeTile({
+    required this.data,
+    required this.announceText,
+    this.onTap,
+  });
   final _HomeTileData data;
-  final VoidCallback? onTap;
+  final String announceText;
+  final Future<void> Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
     final Color lightTileBackground = Color.lerp(data.labelColor, Colors.white, 0.82)!;
-    return InkWell(
-      onTap: onTap,
+    return VoiceTap(
+      announceText: announceText,
+      onTap: onTap ?? () async {},
+      enabled: onTap != null,
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
         decoration: BoxDecoration(
@@ -297,11 +352,13 @@ class _HomeTile extends StatelessWidget {
 class _ArrowButton extends StatelessWidget {
   const _ArrowButton({
     required this.icon,
+    required this.announceText,
     required this.enabled,
     required this.onTap,
     this.dark = false,
   });
   final IconData icon;
+  final String announceText;
   final bool enabled;
   final VoidCallback onTap;
   final bool dark;
@@ -310,8 +367,10 @@ class _ArrowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color background = dark ? Colors.black : Colors.grey;
     final Color iconColor = dark ? Colors.white : Colors.black;
-    return InkWell(
-      onTap: enabled ? onTap : null,
+    return VoiceTap(
+      announceText: announceText,
+      onTap: () async => onTap(),
+      enabled: enabled,
       borderRadius: BorderRadius.circular(20.r),
       child: Opacity(
         opacity: enabled ? 1 : 0.35,
@@ -338,13 +397,15 @@ class _HomeMenuDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       child: SafeArea(
-        child: Column(
+        child: ListView(
+          padding: EdgeInsets.zero,
           children: <Widget>[
-            const DrawerHeader(
+            const SizedBox(
+              height: 76,
               child: Center(
                 child: Text(
                   'Settings Menu',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -368,9 +429,63 @@ class _HomeMenuDrawer extends StatelessWidget {
             ),
             _item(
               context,
+              icon: Icons.apps_outlined,
+              title: 'Manage Apps',
+              route: AppRoutes.settingsApps,
+            ),
+            _item(
+              context,
               icon: Icons.edit_note_outlined,
               title: 'Editor',
               route: AppRoutes.editor,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.grid_view_outlined,
+              title: 'Layout',
+              tab: SettingsTab.layout,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.view_carousel_outlined,
+              title: 'Card Behavior',
+              tab: SettingsTab.cardBehavior,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.volume_up_outlined,
+              title: 'Sound',
+              tab: SettingsTab.sound,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.record_voice_over_outlined,
+              title: 'Language And Voice',
+              tab: SettingsTab.languageVoice,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.settings_input_component_outlined,
+              title: 'Accessories',
+              tab: SettingsTab.accessories,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.devices_other_outlined,
+              title: 'Device',
+              tab: SettingsTab.device,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.privacy_tip_outlined,
+              title: 'Account and Privacy',
+              tab: SettingsTab.accountPrivacy,
+            ),
+            _settingsItem(
+              context,
+              icon: Icons.help_outline,
+              title: 'Help',
+              tab: SettingsTab.help,
             ),
           ],
         ),
@@ -387,9 +502,31 @@ class _HomeMenuDrawer extends StatelessWidget {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      onTap: () {
-        Navigator.pop(context);
+      onTap: () async {
+        final NavigatorState navigator = Navigator.of(context);
+        await VoiceService.instance.speak(title);
+        if (!navigator.mounted) return;
+        navigator.pop();
         Get.toNamed(route);
+      },
+    );
+  }
+
+  Widget _settingsItem(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required SettingsTab tab,
+  }) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () async {
+        final NavigatorState navigator = Navigator.of(context);
+        await VoiceService.instance.speak(title);
+        if (!navigator.mounted) return;
+        navigator.pop();
+        Get.to(() => SettingsScreen(initialTab: tab, drawerSectionMode: true));
       },
     );
   }

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:zakkiyah_admin_app/Routes/routes.dart';
+import 'package:zakkiyah_admin_app/controllers/home_apps_controller.dart';
 import 'package:zakkiyah_admin_app/controllers/theme_controller.dart';
 
 void main() {
   Get.put(ThemeController(), permanent: true);
+  Get.put(HomeAppsController(), permanent: true);
   runApp(const MyApp());
 }
 
@@ -18,15 +20,25 @@ class MyApp extends StatelessWidget {
       designSize: const Size(390, 844),
       minTextAdapt: true,
       splitScreenMode: true,
+      useInheritedMediaQuery: true, // ✅ rotation fix
       builder: (_, __) {
         final ThemeController themeController = Get.find<ThemeController>();
+
         return Obx(
-          () => GetMaterialApp(
+              () => GetMaterialApp(
             debugShowCheckedModeBanner: false,
             title: 'Zakkiyah Admin',
             initialRoute: AppRoutes.login,
             getPages: AppRoutes.pages,
+
+            // ✅ ONLY added this (no theme change)
+            builder: (context, child) {
+              return ResponsiveWrapper(child: child!);
+            },
+
             themeMode: themeController.themeMode,
+
+            // 🔒 YOUR ORIGINAL THEME (UNCHANGED)
             theme: ThemeData(
               brightness: Brightness.light,
               scaffoldBackgroundColor: Colors.white,
@@ -58,6 +70,8 @@ class MyApp extends StatelessWidget {
               ),
               useMaterial3: true,
             ),
+
+            // 🔒 YOUR ORIGINAL DARK THEME (UNCHANGED)
             darkTheme: ThemeData(
               brightness: Brightness.dark,
               scaffoldBackgroundColor: Colors.black,
@@ -81,7 +95,9 @@ class MyApp extends StatelessWidget {
                 bodyMedium: TextStyle(color: Colors.white),
               ),
               iconTheme: const IconThemeData(color: Colors.white),
-              drawerTheme: const DrawerThemeData(backgroundColor: Color(0xFF121212)),
+              drawerTheme: const DrawerThemeData(
+                backgroundColor: Color(0xFF121212),
+              ),
               cardColor: const Color(0xFF1B1B1B),
               appBarTheme: const AppBarTheme(
                 backgroundColor: Colors.black,
@@ -90,6 +106,40 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+////////////////////////////////////////////////////////////
+/// ✅ RESPONSIVE WRAPPER (handles tablet + rotation)
+////////////////////////////////////////////////////////////
+
+class ResponsiveWrapper extends StatelessWidget {
+  final Widget child;
+
+  const ResponsiveWrapper({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isTablet = constraints.maxWidth >= 600;
+
+        return OrientationBuilder(
+          builder: (context, orientation) {
+            // 👉 You can expand this later if needed
+            if (isTablet && orientation == Orientation.landscape) {
+              return Row(
+                children: [
+                  Expanded(child: child),
+                ],
+              );
+            }
+
+            return child;
+          },
         );
       },
     );

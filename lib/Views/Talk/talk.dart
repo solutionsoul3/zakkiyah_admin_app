@@ -236,16 +236,16 @@ class TalkScreen extends StatelessWidget {
   Widget _categoryCard(_ImportantCategoryData data) {
     final Color lightTileBackground = Color.lerp(data.labelColor, Colors.white, 0.82)!;
     return InkWell(
-      onTap: () {
-        Get.to(
-              () => TileItemsScreen(
-            title: data.label,
-            defaultAddImagePath: data.imagePath,
-
-            breadcrumbTitles: <String>['Home', 'Important',],
-          ),
-        );
-      },
+      // onTap: () {
+      //   Get.to(
+      //         () => TileItemsScreen(
+      //       title: data.label,
+      //       defaultAddImagePath: data.imagePath,
+      //
+      //       breadcrumbTitles: <String>['Home', 'Important',],
+      //     ),
+      //   );
+      // },
       borderRadius: BorderRadius.circular(20.r),
       child: Stack(
         clipBehavior: Clip.none,
