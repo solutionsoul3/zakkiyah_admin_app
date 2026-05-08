@@ -47,20 +47,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final HomeAppsController _homeAppsController = Get.find<HomeAppsController>();
   int _currentPage = 0;
   int _getCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final MediaQueryData media = MediaQuery.of(context);
+    final double width = media.size.width;
+    final bool isLandscape = media.orientation == Orientation.landscape;
 
-    if (width >= 1200) return 6; // large tablet landscape
-    if (width >= 900) return 5;  // tablet landscape
-    if (width >= 600) return 4;  // tablet portrait
+    if (width >= 1300) return 7;
+    if (width >= 1100) return isLandscape ? 6 : 5;
+    if (width >= 900) return isLandscape ? 5 : 4;
+    if (width >= 700) return 4;
     return 2; // mobile
   }
 
   double _getChildAspectRatio(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final MediaQueryData media = MediaQuery.of(context);
+    final double width = media.size.width;
+    final bool isLandscape = media.orientation == Orientation.landscape;
 
-    if (width >= 1200) return 1.2;
-    if (width >= 900) return 1.15;
-    if (width >= 600) return 1.05;
+    if (width >= 1300) return isLandscape ? 1.25 : 1.12;
+    if (width >= 1100) return isLandscape ? 1.2 : 1.08;
+    if (width >= 900) return isLandscape ? 1.12 : 1.0;
+    if (width >= 700) return 0.95;
     return 1.15;
   }
   final List<_HomeTileData> _allTiles = <_HomeTileData>[
@@ -298,6 +304,10 @@ class _HomeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final double width = MediaQuery.of(context).size.width;
+    final bool isTablet = width >= 700;
     final Color lightTileBackground = Color.lerp(data.labelColor, Colors.white, 0.82)!;
     return VoiceTap(
       announceText: announceText,
@@ -316,8 +326,8 @@ class _HomeTile extends StatelessWidget {
                 padding: EdgeInsets.all(8.w),
                 child: Image.asset(
                   data.imagePath,
-                  width: 85.w,
-                  height: 85.h,
+                  width: (isTablet ? 72 : (isLandscape ? 68 : 85)).w,
+                  height: (isTablet ? 72 : (isLandscape ? 68 : 85)).h,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) =>
                       Icon(Icons.image_outlined, size: 24.w, color: Colors.blueGrey),
@@ -339,7 +349,10 @@ class _HomeTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black87, fontSize: 18.sp),
+                style: TextStyle(
+                  color: Colors.black87,
+                  fontSize: (isTablet ? 14 : (isLandscape ? 14 : 18)).sp,
+                ),
               ),
             ),
           ],
@@ -365,6 +378,8 @@ class _ArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final Color background = dark ? Colors.black : Colors.grey;
     final Color iconColor = dark ? Colors.white : Colors.black;
     return VoiceTap(
@@ -375,10 +390,10 @@ class _ArrowButton extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.35,
         child: Container(
-          width: 42.w,
-          height: 42.w,
+          width: (isLandscape ? 34 : 42).w,
+          height: (isLandscape ? 34 : 42).w,
           decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-          child: Icon(icon, size: 14.w, color: iconColor),
+          child: Icon(icon, size: (isLandscape ? 12 : 14).w, color: iconColor),
         ),
       ),
     );

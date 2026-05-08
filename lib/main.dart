@@ -123,25 +123,23 @@ class ResponsiveWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= 600;
+    final MediaQueryData media = MediaQuery.of(context);
+    final bool isLandscape = media.orientation == Orientation.landscape;
+    final bool isTablet = media.size.shortestSide >= 600;
 
-        return OrientationBuilder(
-          builder: (context, orientation) {
-            // 👉 You can expand this later if needed
-            if (isTablet && orientation == Orientation.landscape) {
-              return Row(
-                children: [
-                  Expanded(child: child),
-                ],
-              );
-            }
+    final double textScale = isLandscape ? (isTablet ? 0.78 : 0.76) : 1.0;
+    final double widthScale = isLandscape ? (isTablet ? 0.86 : 0.84) : 1.0;
+    final double constrainedWidth = media.size.width * widthScale;
 
-            return child;
-          },
-        );
-      },
+    return MediaQuery(
+      data: media.copyWith(textScaler: TextScaler.linear(textScale)),
+      child: Center(
+        child: SizedBox(
+          width: constrainedWidth,
+          height: media.size.height,
+          child: child,
+        ),
+      ),
     );
   }
 }

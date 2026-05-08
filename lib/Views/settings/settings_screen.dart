@@ -44,6 +44,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _appSize = 'Medium';
   String _appAlignment = 'Left';
   String _theme = 'Light';
+  String _gridAlignment = 'Center';
+  String _buttonBarAlignment = 'Left';
+  String _spokenWordColor = 'Yellow';
+  String _language = 'English';
+  String _voiceProfile = 'Justin - Child - English (US)';
+  bool _playSoundFolders = true;
+  bool _playSoundCards = true;
+  bool _projectionFolders = false;
+  bool _projectionCards = false;
+  bool _highlightSpoken = false;
+  bool _offlineVoicesOnly = false;
+  bool _showScrollbarWhenScrolling = true;
+  bool _enableSwipeNavigation = true;
+  bool _shareUsageData = true;
+  double _tapSound = 0.12;
+  double _messageWindowMode = 0.95;
+  double _voiceSpeed = 0.90;
   bool _isEditingProfile = false;
   final TextEditingController _usernameController = TextEditingController(
     text: 'Username',
@@ -568,168 +585,314 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _layoutContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Layout'),
-          SizedBox(height: 8.h),
-          Text('Grid alignment and button bar settings.', style: TextStyle(fontSize: 13.sp)),
-          SizedBox(height: 10.h),
-          _radioRow(<String>['Left', 'Center', 'Right'], _appAlignment, (String value) {
-            setState(() => _appAlignment = value);
-          }),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Layout'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('Grid Preview', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                    SizedBox(height: 8.h),
+                    Container(
+                      height: 120.h,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0D100),
+                        border: Border.all(color: Colors.black26),
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                      child: GridView.builder(
+                        padding: EdgeInsets.all(10.w),
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 6,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                        itemBuilder: (_, __) => Container(color: const Color(0xFF66788A)),
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Text('Card Preview', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                    SizedBox(height: 8.h),
+                    Container(
+                      height: 130.h,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6.r),
+                        border: Border.all(color: const Color(0xFFD5DDE5)),
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          Expanded(
+                            child: Image.asset(
+                              AppImages.album,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.all(6.w),
+                            child: const Text('I would like to go for ...'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _radioRow(<String>['Left', 'Center', 'Right'], _gridAlignment, (String value) {
+                      setState(() => _gridAlignment = value);
+                    }),
+                    SizedBox(height: 10.h),
+                    Text('Message Window Mode', style: TextStyle(fontSize: 13.sp)),
+                    Slider(value: _messageWindowMode, onChanged: (double v) => setState(() => _messageWindowMode = v)),
+                    SizedBox(height: 8.h),
+                    Text('Button Bar Alignment', style: TextStyle(fontSize: 13.sp)),
+                    _radioRow(<String>['Left', 'Right', 'Top', 'Bottom'], _buttonBarAlignment, (String value) {
+                      setState(() => _buttonBarAlignment = value);
+                    }),
+                    SizedBox(height: 8.h),
+                    Text('Grid Size', style: TextStyle(fontSize: 13.sp)),
+                    Row(
+                      children: <Widget>[
+                        OutlinedButton(onPressed: () {}, child: const Text('- Less')),
+                        SizedBox(width: 8.w),
+                        Container(
+                          width: 34.w,
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.symmetric(vertical: 7.h),
+                          decoration: BoxDecoration(border: Border.all(color: const Color(0xFFD1D8E0))),
+                          child: const Text('2'),
+                        ),
+                        SizedBox(width: 8.w),
+                        OutlinedButton(onPressed: () {}, child: const Text('+ More')),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _cardBehaviorContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Card Behavior'),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Play Sound (Folders)'),
-            value: true,
-            onChanged: (_) {},
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Card Behavior'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Play Sound - Folders'),
+                value: _playSoundFolders,
+                onChanged: (bool v) => setState(() => _playSoundFolders = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Play Sound - Cards'),
+                value: _playSoundCards,
+                onChanged: (bool v) => setState(() => _playSoundCards = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Projection - Folders'),
+                value: _projectionFolders,
+                onChanged: (bool v) => setState(() => _projectionFolders = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Projection - Cards'),
+                value: _projectionCards,
+                onChanged: (bool v) => setState(() => _projectionCards = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Highlight Spoken Words'),
+                value: _highlightSpoken,
+                onChanged: (bool v) => setState(() => _highlightSpoken = v),
+              ),
+              _radioRow(<String>['Yellow', 'Orange', 'Blue'], _spokenWordColor, (String value) {
+                setState(() => _spokenWordColor = value);
+              }),
+            ],
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Play Sound (Cards)'),
-            value: true,
-            onChanged: (_) {},
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Highlight Spoken Words'),
-            value: false,
-            onChanged: (_) {},
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _soundContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Sound'),
-          const Text('Volume'),
-          Slider(value: 0.8, onChanged: (_) {}),
-          const Text('Tap Sound'),
-          Slider(value: 0.15, onChanged: (_) {}),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Sound'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text('Volume'),
+              Slider(value: 0.80, onChanged: (_) {}),
+              SizedBox(height: 8.h),
+              const Text('Tap Sound'),
+              Slider(value: _tapSound, onChanged: (double v) => setState(() => _tapSound = v)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _languageVoiceContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Language and Voices'),
-          _radioRow(<String>['English', 'Spanish'], 'English', (_) {}),
-          SizedBox(height: 8.h),
-          const Text('Set Speed'),
-          Slider(value: 0.9, onChanged: (_) {}),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Use Offline Voices Only'),
-            value: false,
-            onChanged: (_) {},
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Language and Voices'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text('Default Language'),
+              _radioRow(<String>['English', 'Spanish'], _language, (String value) {
+                setState(() => _language = value);
+              }),
+              SizedBox(height: 8.h),
+              const Text('Voices'),
+              DropdownButtonFormField<String>(
+                value: _voiceProfile,
+                items: const <String>[
+                  'Justin - Child - English (US)',
+                  'Salli - Adult - English (US)',
+                  'Miguel - Adult - Spanish',
+                ].map((String v) => DropdownMenuItem<String>(value: v, child: Text(v))).toList(),
+                onChanged: (String? v) {
+                  if (v != null) setState(() => _voiceProfile = v);
+                },
+              ),
+              SizedBox(height: 8.h),
+              const Text('Set Speed'),
+              Slider(value: _voiceSpeed, onChanged: (double v) => setState(() => _voiceSpeed = v)),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Use Offline Voices Only'),
+                value: _offlineVoicesOnly,
+                onChanged: (bool v) => setState(() => _offlineVoicesOnly = v),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _accessoriesContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Accessories'),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Keyboard'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Accessories'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            children: <Widget>[
+              _accessoryRow('Keyboard', 'Find available bluetooth keyboards'),
+              _accessoryRow('Mouse and Pointer', 'Find available bluetooth mouse'),
+              _accessoryRow('Speakers', 'Find available bluetooth speakers'),
+            ],
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Mouse and Pointer'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Speakers'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _deviceContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('About Device'),
-          _infoRow('Software Version', 'Android OS 16 / API-36'),
-          _infoRow('Hardware ID', 'R9TX40JKYTE'),
-          _infoRow('Serial Number', '6874DTB'),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('About'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _infoRow('Software Version', 'Android OS 16 / API-36'),
+              _infoRow('Hardware ID', 'R9TX40JKYTE'),
+              _infoRow('Serial Number', '6874DTB'),
+              _infoRow('Unique Device Identifier (UDI)', 'Not set'),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _accountPrivacyContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Account and Privacy'),
-          const Text('Logged in as: qmoree43a'),
-          SizedBox(height: 8.h),
-          OutlinedButton(onPressed: () {}, child: const Text('Log out')),
-          SizedBox(height: 8.h),
-          const Text('Privacy options'),
-          _radioRow(<String>['Yes', 'No'], 'Yes', (_) {}),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Account and Privacy'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text('Account'),
+              SizedBox(height: 4.h),
+              const Text('logged in as: qmoree43a(@lgaccount.com)'),
+              SizedBox(height: 8.h),
+              FilledButton(onPressed: () {}, child: const Text('Log out')),
+              SizedBox(height: 10.h),
+              const Text('Privacy'),
+              const Text(
+                'You are currently opted in to allow us to collect your usage network and location data. This helps improve the application and services.',
+              ),
+              _radioRow(<String>['Yes', 'No'], _shareUsageData ? 'Yes' : 'No', (String value) {
+                setState(() => _shareUsageData = value == 'Yes');
+              }),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   Widget _helpContent() {
-    return _sectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _sectionTitle('Help'),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Help Articles'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('View')),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _sectionTitle('Help'),
+        SizedBox(height: 10.h),
+        _bluePanel(
+          child: Column(
+            children: <Widget>[
+              _helpRow('Help Articles', 'Device Training & Support Articles and Videos', 'View Help Articles'),
+              _helpRow('Contact Us', '(888)-274-2742\n8:30 AM - 7:00 PM, ET', 'Schedule A Session'),
+              _helpRow('Remote Support', 'Grant us temporary access to the product support team.', 'Grant Access'),
+            ],
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Contact Us'),
-            subtitle: const Text('(888)-274-2742'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('Call')),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Remote Support'),
-            trailing: FilledButton(onPressed: () {}, child: const Text('Grant Access')),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -740,6 +903,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: <Widget>[
           Expanded(flex: 2, child: Text(title)),
           Expanded(flex: 3, child: Text(value)),
+        ],
+      ),
+    );
+  }
+
+  Widget _bluePanel({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF4FD),
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(color: const Color(0xFFD7E4F0)),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _accessoryRow(String title, String subtitle) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                Text(subtitle, style: TextStyle(fontSize: 12.sp)),
+              ],
+            ),
+          ),
+          FilledButton(onPressed: () {}, child: const Text('View available devices')),
+        ],
+      ),
+    );
+  }
+
+  Widget _helpRow(String title, String subtitle, String buttonText) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                Text(subtitle, style: TextStyle(fontSize: 12.sp)),
+              ],
+            ),
+          ),
+          FilledButton(onPressed: () {}, child: Text(buttonText)),
         ],
       ),
     );

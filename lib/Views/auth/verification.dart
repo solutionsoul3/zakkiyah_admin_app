@@ -8,61 +8,84 @@ class VerificationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color themeTextColor = isDark ? Colors.white : Colors.black;
+    final Size size = MediaQuery.of(context).size;
+    final bool isLandscape = size.width > size.height;
+    final bool isTablet = size.shortestSide >= 600;
+
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Column(
-            children: <Widget>[
-              const SizedBox(height: 40),
-              Text(
-                'Verify Your Code',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w500,
-                  color: themeTextColor,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Please enter 4 digit code sent to your number',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: themeTextColor),
-              ),
-              const SizedBox(height: 28),
-              const _CodeRow(),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF64D2F5),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: isTablet ? 560 : 420),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Column(
+                children: <Widget>[
+                  SizedBox(height: isLandscape ? 8 : 40),
+                  Text(
+                    'Verify Your Code',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: isLandscape ? 30 : 40,
+                      fontWeight: FontWeight.w500,
+                      color: themeTextColor,
                     ),
                   ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const OnboardingScreenOne(),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Verify & Continue',
-                    style: TextStyle(fontWeight: FontWeight.w400,fontSize: 22),
+                  SizedBox(height: isLandscape ? 12 : 20),
+                  Text(
+                    'Please enter 4 digit code sent to your number',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: themeTextColor,
+                      fontSize: isLandscape ? 14 : 16,
+                    ),
                   ),
-                ),
+                  SizedBox(height: isLandscape ? 16 : 28),
+                  const _CodeRow(),
+                  SizedBox(height: isLandscape ? 16 : 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF64D2F5),
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const OnboardingScreenOne(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Verify & Continue',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: isLandscape ? 18 : 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: isLandscape ? 8 : 12),
+                  TextButton(
+                    onPressed: () {},
+                    child: Text(
+                      'Resend Code',
+                      style: TextStyle(
+                        color: themeTextColor,
+                        fontWeight: FontWeight.w400,
+                        fontSize: isLandscape ? 18 : 22,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () {},
-                child: Text('Resend Code', style: TextStyle(color: themeTextColor, fontWeight: FontWeight.w400,fontSize: 22),
-              ),),
-            ],
+            ),
           ),
         ),
       ),

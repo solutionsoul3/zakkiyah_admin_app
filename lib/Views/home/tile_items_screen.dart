@@ -75,6 +75,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                 child: Padding(
                   padding: EdgeInsets.all(10.w),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       _leftActionRail(),
                       SizedBox(width: 10.w),
@@ -455,95 +456,99 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   }
 
   Widget _leftActionRail() {
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      width: 92.w,
+      width: (isLandscape ? 78 : 92).w,
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFE3E3E3),
         borderRadius: BorderRadius.circular(14.r),
       ),
-      child: Column(
-        children: <Widget>[
-          SizedBox(height: 8.h),
-          _railIcon(
-            icon: Icons.arrow_back,
-            label: 'Back',
-            announceText: 'Back',
-            onTap: () => Navigator.pop(context),
-          ),
-          SizedBox(height: 8.h),
-          _railIcon(
-            icon: Icons.add_box_outlined,
-            label: 'Add',
-            announceText: 'Add item',
-            onTap: _isEditing ? _addNew : () {},
-          ),
-          SizedBox(height: 8.h),
-          _railIcon(
-            icon: _isEditing ? Icons.check_circle_outline : Icons.edit_note_outlined,
-            label: _isEditing ? 'Done' : 'Edit',
-            announceText: _isEditing ? 'Done editing' : 'Edit mode',
-            onTap: _toggleEditMode,
-          ),
-          SizedBox(height: 20.h),
-          _railIcon(
-            icon: Icons.undo,
-            label: 'Undo',
-            announceText: 'Undo',
-            onTap: _isEditing && _undoStack.isNotEmpty ? _undo : () {},
-          ),
-          SizedBox(height: 20.h),
-          _railIcon(
-            icon: Icons.redo,
-            label: 'Redo',
-            announceText: 'Redo',
-            onTap: _isEditing && _redoStack.isNotEmpty ? _redo : () {},
-          ),
-          const Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              VoiceTap(
-                announceText: 'Previous page',
-                enabled: _currentPage > 0,
-                onTap: () async => _pageController.previousPage(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
+      child: SingleChildScrollView(
+        child: Column(
+          children: <Widget>[
+            SizedBox(height: 8.h),
+            _railIcon(
+              icon: Icons.arrow_back,
+              label: 'Back',
+              announceText: 'Back',
+              onTap: () => Navigator.pop(context),
+            ),
+            SizedBox(height: 8.h),
+            _railIcon(
+              icon: Icons.add_box_outlined,
+              label: 'Add',
+              announceText: 'Add item',
+              onTap: _isEditing ? _addNew : () {},
+            ),
+            SizedBox(height: 8.h),
+            _railIcon(
+              icon: _isEditing ? Icons.check_circle_outline : Icons.edit_note_outlined,
+              label: _isEditing ? 'Done' : 'Edit',
+              announceText: _isEditing ? 'Done editing' : 'Edit mode',
+              onTap: _toggleEditMode,
+            ),
+            SizedBox(height: 20.h),
+            _railIcon(
+              icon: Icons.undo,
+              label: 'Undo',
+              announceText: 'Undo',
+              onTap: _isEditing && _undoStack.isNotEmpty ? _undo : () {},
+            ),
+            SizedBox(height: 20.h),
+            _railIcon(
+              icon: Icons.redo,
+              label: 'Redo',
+              announceText: 'Redo',
+              onTap: _isEditing && _redoStack.isNotEmpty ? _redo : () {},
+            ),
+            SizedBox(height: 12.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                VoiceTap(
+                  announceText: 'Previous page',
+                  enabled: _currentPage > 0,
+                  onTap: () async => _pageController.previousPage(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: (isLandscape ? 16 : 20).w,
+                    color: _currentPage > 0 ? Colors.black54 : Colors.black26,
+                  ),
                 ),
-                child: Icon(
-                  Icons.chevron_left,
-                  size: 20.w,
-                  color: _currentPage > 0 ? Colors.black54 : Colors.black26,
+                SizedBox(width: 6.w),
+                Text(
+                  '${_currentPage + 1}/${_pageItems.length}',
+                  style: TextStyle(
+                    fontSize: (isLandscape ? 12 : 14).sp,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
                 ),
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                '${_currentPage + 1}/${_pageItems.length}',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: isDark ? Colors.white : Colors.black,
+                SizedBox(width: 6.w),
+                VoiceTap(
+                  announceText: 'Next page',
+                  enabled: _currentPage < _pageItems.length - 1,
+                  onTap: () async => _pageController.nextPage(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: (isLandscape ? 16 : 20).w,
+                    color: _currentPage < _pageItems.length - 1
+                        ? Colors.black54
+                        : Colors.black26,
+                  ),
                 ),
-              ),
-              SizedBox(width: 6.w),
-              VoiceTap(
-                announceText: 'Next page',
-                enabled: _currentPage < _pageItems.length - 1,
-                onTap: () async => _pageController.nextPage(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                ),
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 20.w,
-                  color: _currentPage < _pageItems.length - 1
-                      ? Colors.black54
-                      : Colors.black26,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 8.h),
-        ],
+              ],
+            ),
+            SizedBox(height: 8.h),
+          ],
+        ),
       ),
     );
   }
@@ -554,26 +559,28 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     required String announceText,
     required VoidCallback onTap,
   }) {
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return VoiceTap(
       announceText: announceText,
       onTap: () async => onTap(),
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
-        width: 64.w,
-        padding: EdgeInsets.symmetric(vertical: 8.h),
+        width: (isLandscape ? 54 : 64).w,
+        padding: EdgeInsets.symmetric(vertical: (isLandscape ? 6 : 8).h),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Column(
           children: <Widget>[
-            Icon(icon, size: 22.w, color: isDark ? Colors.white70 : Colors.black54),
-            SizedBox(height: 3.h),
+            Icon(icon, size: (isLandscape ? 18 : 22).w, color: isDark ? Colors.white70 : Colors.black54),
+            SizedBox(height: 2.h),
             Text(
               label,
               style: TextStyle(
-                fontSize: 10.sp,
+                fontSize: (isLandscape ? 9 : 10).sp,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
