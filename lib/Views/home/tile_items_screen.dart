@@ -5,6 +5,7 @@ import 'package:zakkiyah_admin_app/services/voice_service.dart';
 import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
 import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
+import 'package:zakkiyah_admin_app/widgets/tile_grid_layout.dart';
 import 'package:zakkiyah_admin_app/widgets/voice_tap.dart';
 
 class TileItemsScreen extends StatefulWidget {
@@ -33,28 +34,6 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   int _currentPage = 0;
   bool _isEditing = false;
   static const int _tilesPerPage = 8;
-
-  int _getCrossAxisCount(BuildContext context) {
-    final MediaQueryData media = MediaQuery.of(context);
-    final double width = media.size.width;
-    final bool isLandscape = media.orientation == Orientation.landscape;
-
-    if (width >= 1200) return isLandscape ? 6 : 5;
-    if (width >= 900) return isLandscape ? 5 : 4;
-    if (width >= 700) return isLandscape ? 4 : 3;
-    return 2;
-  }
-
-  double _getChildAspectRatio(BuildContext context) {
-    final MediaQueryData media = MediaQuery.of(context);
-    final double width = media.size.width;
-    final bool isLandscape = media.orientation == Orientation.landscape;
-
-    if (width >= 1200) return isLandscape ? 0.88 : 0.82;
-    if (width >= 900) return isLandscape ? 0.9 : 0.84;
-    if (width >= 700) return isLandscape ? 0.92 : 0.86;
-    return isLandscape ? 0.95 : 0.68;
-  }
 
   @override
   void initState() {
@@ -111,17 +90,26 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                           },
                           itemBuilder: (_, int pageIndex) {
                             final List<TileItemData> items = _pageItems[pageIndex];
-                            return GridView.builder(
-                              itemCount: items.length,
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: _getCrossAxisCount(context),
-                                crossAxisSpacing: 10.w,
-                                mainAxisSpacing: 10.h,
-                                childAspectRatio: _getChildAspectRatio(context),
-                              ),
-                              itemBuilder: (_, int index) {
-                                final int actualIndex = (pageIndex * _tilesPerPage) + index;
-                                return _itemCard(items[index], actualIndex);
+                            return LayoutBuilder(
+                              builder: (BuildContext context, BoxConstraints constraints) {
+                                final double crossSpacing = 10.w;
+                                return GridView.builder(
+                                  itemCount: items.length,
+                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: TileGridLayout.crossAxisCount,
+                                    crossAxisSpacing: crossSpacing,
+                                    mainAxisSpacing: 10.h,
+                                    childAspectRatio: TileGridLayout.childAspectRatio(
+                                      constraints.maxWidth,
+                                      crossAxisSpacing: crossSpacing,
+                                    ),
+                                  ),
+                                  itemBuilder: (_, int index) {
+                                    final int actualIndex =
+                                        (pageIndex * _tilesPerPage) + index;
+                                    return _itemCard(items[index], actualIndex);
+                                  },
+                                );
                               },
                             );
                           },
@@ -142,7 +130,6 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isMediaScreen = widget.title.toLowerCase() == 'media';
     final bool canModifyItem = _isEditing && item.isCustom;
-    final bool isTablet = MediaQuery.of(context).size.width >= 700;
     return VoiceTap(
       announceText: item.title,
       onTap: () async {},
@@ -151,21 +138,22 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
         builder: (BuildContext context, BoxConstraints constraints) {
           final double cellWidth = constraints.maxWidth;
           final double cellHeight = constraints.maxHeight;
-          final double labelMinHeight = isTablet ? 36 : 40;
-          final double editBarHeight = canModifyItem ? 40 : (isTablet ? 6 : 10);
-          final double imageAreaHeight =
-              (cellHeight - labelMinHeight - editBarHeight).clamp(56, cellHeight * 0.72);
-          final double imageSize =
-              (imageAreaHeight - 8).clamp(48, cellWidth * 0.78);
-          final double labelFontSize =
-              (cellWidth * 0.09).clamp(isTablet ? 12.0 : 13.0, 16.0);
+          final double labelMinHeight = TileGridLayout.labelMinHeight(cellWidth);
+          final double imageSize = TileGridLayout.imageSize(
+            cellWidth,
+            cellHeight,
+            labelMinHeight: labelMinHeight,
+          );
+          final double labelFontSize = TileGridLayout.labelFontSize(cellWidth);
 
           return Container(
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF202020) : const Color(0xFFFAFAFA),
               borderRadius: BorderRadius.circular(14.r),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (canModifyItem)
                   Padding(
@@ -187,11 +175,8 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                         ),
                       ],
                     ),
-                  )
-                else
-                  SizedBox(height: editBarHeight),
-                SizedBox(
-                  height: imageAreaHeight,
+                  ),
+                Expanded(
                   child: isMediaScreen
                       ? _buildMediaPreview(item.title, imageSize)
                       : Center(
@@ -227,7 +212,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                   alignment: Alignment.center,
                   child: Text(
                     item.title,
-                    maxLines: isTablet ? 2 : 1,
+                    maxLines: TileGridLayout.labelMaxLines(cellWidth),
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(

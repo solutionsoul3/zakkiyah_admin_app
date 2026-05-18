@@ -54,16 +54,19 @@ class _DrawScreenState extends State<DrawScreen> {
               AppScreenHeader(
                 topBarHeight: 58,
                 topBarPadding: EdgeInsets.symmetric(horizontal: 10.w),
-                titleContent: Row(
-                  children: <Widget>[
-                    Icon(Icons.home, size: 20.w),
-                    SizedBox(width: 6.w),
-                    Text('Home', style: TextStyle(fontSize: 20.sp)),
-                    SizedBox(width: 18.w),
-                    Icon(Icons.brush, size: 20.w),
-                    SizedBox(width: 6.w),
-                    Text('Draw', style: TextStyle(fontSize: 20.sp)),
-                  ],
+                titleContent: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.home, size: 20.w),
+                      SizedBox(width: 6.w),
+                      Text('Home', style: TextStyle(fontSize: 20.sp)),
+                      SizedBox(width: 18.w),
+                      Icon(Icons.brush, size: 20.w),
+                      SizedBox(width: 6.w),
+                      Text('Draw', style: TextStyle(fontSize: 20.sp)),
+                    ],
+                  ),
                 ),
               ),
               Expanded(
@@ -74,7 +77,7 @@ class _DrawScreenState extends State<DrawScreen> {
                     Expanded(
                       child: Column(
                         children: <Widget>[
-                          _actionRow(isLandscape: isLandscape),
+                          _actionRow(),
                           Expanded(child: _drawingCanvas()),
                         ],
                       ),
@@ -268,74 +271,67 @@ class _DrawScreenState extends State<DrawScreen> {
     );
   }
 
-  Widget _actionRow({required bool isLandscape}) {
+  Widget _actionRow() {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      height: (isLandscape ? 118 : 94).h,
-      padding: EdgeInsets.symmetric(horizontal: 10.w),
+    return ColoredBox(
       color: isDark ? const Color(0xFF1B1B1B) : const Color(0xFFD3D3D3),
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final bool compact = constraints.maxHeight < 96.h;
-          final double firstRowHeight = compact ? 40.h : (isLandscape ? 54.h : 46.h);
-          final double gap = compact ? 4.h : (isLandscape ? 8.h : 6.h);
-
-          return Column(
-            children: <Widget>[
-              SizedBox(
-                height: firstRowHeight,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: <Widget>[
-                    _actionChip(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 8.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(
+                    child: _actionChip(
                       icon: Icons.add,
                       text: 'Add Image',
                       onTap: _addImage,
-                      isLandscape: isLandscape || compact,
                     ),
-                    SizedBox(width: 8.w),
-                    _actionChip(
+                  ),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: _actionChip(
                       icon: Icons.edit_outlined,
                       text: 'Edit Image',
                       onTap: _editImage,
-                      isLandscape: isLandscape || compact,
                     ),
-                    SizedBox(width: 8.w),
-                    _actionChip(
+                  ),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: _actionChip(
                       icon: Icons.delete_outline,
                       text: 'Remove Image',
                       onTap: _removeImage,
-                      isLandscape: isLandscape || compact,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              SizedBox(height: gap),
-              Flexible(
-                child: Row(
-                  children: <Widget>[
-                    const Spacer(),
-                    _textAction(
-                      icon: Icons.close,
-                      text: 'Close',
-                      color: const Color(0xFFFF3360),
-                      onTap: _cancelChanges,
-                      isLandscape: isLandscape || compact,
-                    ),
-                    SizedBox(width: 8.w),
-                    _textAction(
-                      icon: Icons.check,
-                      text: 'Save',
-                      color: const Color(0xFF66C8F6),
-                      onTap: _saveChanges,
-                      isLandscape: isLandscape || compact,
-                    ),
-                  ],
+            ),
+            SizedBox(height: 6.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                _textAction(
+                  icon: Icons.close,
+                  text: 'Close',
+                  color: const Color(0xFFFF3360),
+                  onTap: _cancelChanges,
                 ),
-              ),
-            ],
-          );
-        },
+                SizedBox(width: 6.w),
+                _textAction(
+                  icon: Icons.check,
+                  text: 'Save',
+                  color: const Color(0xFF66C8F6),
+                  onTap: _saveChanges,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -344,41 +340,38 @@ class _DrawScreenState extends State<DrawScreen> {
     required IconData icon,
     required String text,
     required VoidCallback onTap,
-    required bool isLandscape,
   }) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
-        constraints: BoxConstraints(
-          minWidth: (isLandscape ? 108 : 120).w,
-        ),
-        padding: EdgeInsets.symmetric(
-          horizontal: (isLandscape ? 12 : 12).w,
-          vertical: (isLandscape ? 9 : 8).h,
-        ),
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEDEDED),
           borderRadius: BorderRadius.circular(8.r),
         ),
-        child: Row(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
               icon,
-              size: (isLandscape ? 18 : 18).w,
+              size: 20.w,
               color: isDark ? Colors.white : Colors.black54,
             ),
-            SizedBox(width: (isLandscape ? 6 : 6).w),
+            SizedBox(height: 4.h),
             Text(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              softWrap: true,
               style: TextStyle(
-                fontSize: (isLandscape ? 13 : 15).sp,
+                fontSize: 12.sp,
+                height: 1.2,
                 color: isDark ? Colors.white : Colors.black,
               ),
-              softWrap: false,
             ),
           ],
         ),
@@ -391,34 +384,28 @@ class _DrawScreenState extends State<DrawScreen> {
     required String text,
     required Color color,
     required VoidCallback onTap,
-    required bool isLandscape,
   }) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8.r),
       child: Container(
-        constraints: BoxConstraints(
-          minWidth: (isLandscape ? 92 : 100).w,
-        ),
-        padding: EdgeInsets.symmetric(
-          horizontal: (isLandscape ? 12 : 12).w,
-          vertical: (isLandscape ? 9 : 8).h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.white,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, color: color, size: (isLandscape ? 18 : 20).w),
-            SizedBox(width: (isLandscape ? 6 : 4).w),
+            Icon(icon, color: color, size: 20.w),
+            SizedBox(width: 6.w),
             Text(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: (isLandscape ? 13 : 16).sp, color: color),
-              softWrap: false,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: color,
+              ),
             ),
           ],
         ),

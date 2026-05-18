@@ -32,6 +32,7 @@ import 'package:zakkiyah_admin_app/controllers/home_apps_controller.dart';
 import 'package:zakkiyah_admin_app/services/voice_service.dart';
 import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
+import 'package:zakkiyah_admin_app/widgets/tile_grid_layout.dart';
 import 'package:zakkiyah_admin_app/widgets/voice_tap.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,29 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final PageController _pageController = PageController();
   final HomeAppsController _homeAppsController = Get.find<HomeAppsController>();
   int _currentPage = 0;
-  int _getCrossAxisCount(BuildContext context) {
-    final MediaQueryData media = MediaQuery.of(context);
-    final double width = media.size.width;
-    final bool isLandscape = media.orientation == Orientation.landscape;
-
-    if (width >= 1300) return 7;
-    if (width >= 1100) return isLandscape ? 6 : 5;
-    if (width >= 900) return isLandscape ? 5 : 4;
-    if (width >= 700) return 4;
-    return 2;
-  }
-
-  double _getChildAspectRatio(BuildContext context) {
-    final MediaQueryData media = MediaQuery.of(context);
-    final double width = media.size.width;
-    final bool isLandscape = media.orientation == Orientation.landscape;
-
-    if (width >= 1300) return isLandscape ? 0.92 : 1.05;
-    if (width >= 1100) return isLandscape ? 0.94 : 1.02;
-    if (width >= 900) return isLandscape ? 0.96 : 1.0;
-    if (width >= 700) return isLandscape ? 0.98 : 0.95;
-    return isLandscape ? 1.05 : 1.15;
-  }
   final List<_HomeTileData> _allTiles = <_HomeTileData>[
       _HomeTileData('Talk', AppImages.talk, AppColors.homeTile1),
       _HomeTileData('Calendar', AppImages.schedule, AppColors.homeTile2),
@@ -177,22 +155,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPageChanged: (int index) => setState(() => _currentPage = index),
                       itemBuilder: (_, int pageIndex) {
                         final List<_HomeTileData> pageItems = pages[pageIndex];
-                        return GridView.builder(
-                          itemCount: pageItems.length,
-                          physics: const BouncingScrollPhysics(),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _getCrossAxisCount(context),
-                            mainAxisSpacing: 15.h,
-                            crossAxisSpacing: 15.w,
-                            childAspectRatio: _getChildAspectRatio(context),
-                          ),
-                          itemBuilder: (_, int index) {
-                            final _HomeTileData tile = pageItems[index];
-                            return _HomeTile(
-                              data: tile,
-                              announceText: tile.label,
-                              onTap: () async {
-                                _openTileScreen(tile.label.toLowerCase());
+                        return LayoutBuilder(
+                          builder: (BuildContext context, BoxConstraints constraints) {
+                            final double crossSpacing = 15.w;
+                            return GridView.builder(
+                              itemCount: pageItems.length,
+                              physics: const BouncingScrollPhysics(),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: TileGridLayout.crossAxisCount,
+                                mainAxisSpacing: 15.h,
+                                crossAxisSpacing: crossSpacing,
+                                childAspectRatio: TileGridLayout.childAspectRatio(
+                                  constraints.maxWidth,
+                                  crossAxisSpacing: crossSpacing,
+                                ),
+                              ),
+                              itemBuilder: (_, int index) {
+                                final _HomeTileData tile = pageItems[index];
+                                return _HomeTile(
+                                  data: tile,
+                                  announceText: tile.label,
+                                  onTap: () async {
+                                    _openTileScreen(tile.label.toLowerCase());
+                                  },
+                                );
                               },
                             );
                           },
@@ -312,8 +298,6 @@ class _HomeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.of(context).size.width;
-    final bool isTablet = width >= 700;
     final Color lightTileBackground = Color.lerp(data.labelColor, Colors.white, 0.82)!;
     return VoiceTap(
       announceText: announceText,
@@ -324,23 +308,24 @@ class _HomeTile extends StatelessWidget {
         builder: (BuildContext context, BoxConstraints constraints) {
           final double cellWidth = constraints.maxWidth;
           final double cellHeight = constraints.maxHeight;
-          final double labelMinHeight = isTablet ? 34 : 38;
-          final double imageAreaHeight =
-              (cellHeight - labelMinHeight).clamp(48, cellHeight * 0.78);
-          final double imageSize =
-              (imageAreaHeight - 12).clamp(36, cellWidth * 0.72);
-          final double labelFontSize =
-              (cellWidth * 0.11).clamp(isTablet ? 11.0 : 12.0, isTablet ? 15.0 : 18.0);
+          final double labelMinHeight = TileGridLayout.labelMinHeight(cellWidth);
+          final double imageSize = TileGridLayout.imageSize(
+            cellWidth,
+            cellHeight,
+            labelMinHeight: labelMinHeight,
+          );
+          final double labelFontSize = TileGridLayout.labelFontSize(cellWidth);
 
           return Container(
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: lightTileBackground,
               borderRadius: BorderRadius.circular(8.r),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                SizedBox(
-                  height: imageAreaHeight,
+                Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Center(
@@ -362,7 +347,7 @@ class _HomeTile extends StatelessWidget {
                   width: double.infinity,
                   constraints: BoxConstraints(minHeight: labelMinHeight),
                   padding: EdgeInsets.symmetric(
-                    vertical: 4,
+                    vertical: 6,
                     horizontal: cellWidth < 100 ? 2 : 4,
                   ),
                   decoration: BoxDecoration(
@@ -375,7 +360,7 @@ class _HomeTile extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     data.label,
-                    maxLines: isTablet ? 2 : 1,
+                    maxLines: TileGridLayout.labelMaxLines(cellWidth),
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
