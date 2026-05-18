@@ -5,7 +5,7 @@ class HomeAppsController extends GetxController {
 
   static const List<String> allLabels = <String>[
     'Talk',
-    'Schedule',
+    'Calendar',
     'Type',
     'Media',
     'Therapy',

@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (width >= 1100) return isLandscape ? 6 : 5;
     if (width >= 900) return isLandscape ? 5 : 4;
     if (width >= 700) return 4;
-    return 2; // mobile
+    return 2;
   }
 
   double _getChildAspectRatio(BuildContext context) {
@@ -63,15 +63,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final double width = media.size.width;
     final bool isLandscape = media.orientation == Orientation.landscape;
 
-    if (width >= 1300) return isLandscape ? 1.25 : 1.12;
-    if (width >= 1100) return isLandscape ? 1.2 : 1.08;
-    if (width >= 900) return isLandscape ? 1.12 : 1.0;
-    if (width >= 700) return 0.95;
-    return 1.15;
+    if (width >= 1300) return isLandscape ? 0.92 : 1.05;
+    if (width >= 1100) return isLandscape ? 0.94 : 1.02;
+    if (width >= 900) return isLandscape ? 0.96 : 1.0;
+    if (width >= 700) return isLandscape ? 0.98 : 0.95;
+    return isLandscape ? 1.05 : 1.15;
   }
   final List<_HomeTileData> _allTiles = <_HomeTileData>[
       _HomeTileData('Talk', AppImages.talk, AppColors.homeTile1),
-      _HomeTileData('Schedule', AppImages.schedule, AppColors.homeTile2),
+      _HomeTileData('Calendar', AppImages.schedule, AppColors.homeTile2),
       _HomeTileData('Type', AppImages.type, AppColors.homeTile3),
       _HomeTileData('Media', AppImages.media, AppColors.homeTile4),
       _HomeTileData('Therapy', AppImages.therapy, AppColors.homeTile5),
@@ -143,6 +143,10 @@ class _HomeScreenState extends State<HomeScreen> {
               AppScreenHeader(
                 topBarHeight: 64,
                 topBarPadding: EdgeInsets.symmetric(horizontal: 12.w),
+                enableBackArrow: false,
+                forceShowSoundIcon: true,
+                forceActiveSoundIcon: true,
+                onSoundIconTap: _speakHomeGreetingAndApps,
                 titleContent: Row(
                   children: <Widget>[
                     Icon(Icons.home, size: 22.w),
@@ -244,8 +248,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openTileScreen(String key) {
     if (key == 'talk') {
       Get.to(() => const TalkScreen());
-    } else if (key == 'schedule') {
-      Get.to(() => const ScheduleScreen());
+    } else if (key == 'schedule' || key == 'calendar') {
+      Get.to(() => const CalenderScreen());
     } else if (key == 'type') {
       Get.to(() => const TypeScreen());
     } else if (key == 'media') {
@@ -290,6 +294,10 @@ class _HomeScreenState extends State<HomeScreen> {
       Get.to(() => const ImportantScreen());
     }
   }
+
+  Future<void> _speakHomeGreetingAndApps() async {
+    await VoiceService.instance.speak('Good morning Zakkiyah', ignoreMute: true);
+  }
 }
 
 class _HomeTile extends StatelessWidget {
@@ -304,8 +312,6 @@ class _HomeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
     final double width = MediaQuery.of(context).size.width;
     final bool isTablet = width >= 700;
     final Color lightTileBackground = Color.lerp(data.labelColor, Colors.white, 0.82)!;
@@ -314,49 +320,75 @@ class _HomeTile extends StatelessWidget {
       onTap: onTap ?? () async {},
       enabled: onTap != null,
       borderRadius: BorderRadius.circular(8.r),
-      child: Container(
-        decoration: BoxDecoration(
-          color: lightTileBackground,
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.all(8.w),
-                child: Image.asset(
-                  data.imagePath,
-                  width: (isTablet ? 72 : (isLandscape ? 68 : 85)).w,
-                  height: (isTablet ? 72 : (isLandscape ? 68 : 85)).h,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) =>
-                      Icon(Icons.image_outlined, size: 24.w, color: Colors.blueGrey),
-                ),
-              ),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double cellWidth = constraints.maxWidth;
+          final double cellHeight = constraints.maxHeight;
+          final double labelMinHeight = isTablet ? 34 : 38;
+          final double imageAreaHeight =
+              (cellHeight - labelMinHeight).clamp(48, cellHeight * 0.78);
+          final double imageSize =
+              (imageAreaHeight - 12).clamp(36, cellWidth * 0.72);
+          final double labelFontSize =
+              (cellWidth * 0.11).clamp(isTablet ? 11.0 : 12.0, isTablet ? 15.0 : 18.0);
+
+          return Container(
+            decoration: BoxDecoration(
+              color: lightTileBackground,
+              borderRadius: BorderRadius.circular(8.r),
             ),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 4.w),
-              decoration: BoxDecoration(
-                color: data.labelColor,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(8.r),
-                  bottomRight: Radius.circular(8.r),
+            child: Column(
+              children: <Widget>[
+                SizedBox(
+                  height: imageAreaHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Center(
+                      child: Image.asset(
+                        data.imagePath,
+                        width: imageSize,
+                        height: imageSize,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.image_outlined,
+                          size: imageSize * 0.45,
+                          color: Colors.blueGrey,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              child: Text(
-                data.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: (isTablet ? 14 : (isLandscape ? 14 : 18)).sp,
+                Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(minHeight: labelMinHeight),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 4,
+                    horizontal: cellWidth < 100 ? 2 : 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: data.labelColor,
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(8.r),
+                      bottomRight: Radius.circular(8.r),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    data.label,
+                    maxLines: isTablet ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: labelFontSize,
+                      height: 1.15,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
-import 'package:zakkiyah_admin_app/widgets/menu_drawer_button.dart';
+import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
 class DrawScreen extends StatefulWidget {
@@ -21,6 +21,7 @@ class _DrawScreenState extends State<DrawScreen> {
   File? _backgroundImage;
   File? _savedBackgroundImage;
   Color _selectedColor = Colors.black;
+  Color _selectedBaseColor = Colors.black;
   bool _eraserMode = false;
   double _strokeWidth = 5;
 
@@ -50,13 +51,34 @@ class _DrawScreenState extends State<DrawScreen> {
           tabletMaxWidth: 1300,
           child: Column(
             children: <Widget>[
-              _topBar(),
-              Expanded(
-                child: Column(
+              AppScreenHeader(
+                topBarHeight: 58,
+                topBarPadding: EdgeInsets.symmetric(horizontal: 10.w),
+                titleContent: Row(
                   children: <Widget>[
-                    _actionRow(isLandscape: isLandscape),
-                    Expanded(child: _drawingCanvas()),
-                    _bottomTools(isLandscape: isLandscape),
+                    Icon(Icons.home, size: 20.w),
+                    SizedBox(width: 6.w),
+                    Text('Home', style: TextStyle(fontSize: 20.sp)),
+                    SizedBox(width: 18.w),
+                    Icon(Icons.brush, size: 20.w),
+                    SizedBox(width: 6.w),
+                    Text('Draw', style: TextStyle(fontSize: 20.sp)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _leftToolsPanel(isLandscape: isLandscape),
+                    Expanded(
+                      child: Column(
+                        children: <Widget>[
+                          _actionRow(isLandscape: isLandscape),
+                          Expanded(child: _drawingCanvas()),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -67,64 +89,56 @@ class _DrawScreenState extends State<DrawScreen> {
     );
   }
 
-  Widget _topBar() {
+  Widget _leftToolsPanel({required bool isLandscape}) {
     return Container(
-      height: 58.h,
-      color: Colors.black,
-      padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: Row(
-        children: <Widget>[
-          _crumb(Icons.home, 'Home'),
-          SizedBox(width: 18.w),
-          _crumb(Icons.brush, 'Draw'),
-          const Spacer(),
-          const MenuDrawerButton(),
-        ],
-      ),
-    );
-  }
-
-  Widget _crumb(IconData icon, String text) {
-    return Row(
-      children: <Widget>[
-        Icon(icon, color: Colors.white, size: 20.w),
-        SizedBox(width: 6.w),
-        Text(text, style: TextStyle(color: Colors.white, fontSize: 20.sp)),
-      ],
-    );
-  }
-
-  Widget _bottomTools({required bool isLandscape}) {
-    return Container(
-      height: (isLandscape ? 82 : 112).h,
+      width: (isLandscape ? 84 : 98).w,
       color: const Color(0xFFD9D9D9),
-      child: Row(
+      child: Column(
         children: <Widget>[
           Expanded(
-            child: GridView.builder(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-              scrollDirection: Axis.horizontal,
-              itemCount: _palette.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 1,
-                mainAxisSpacing: 8.w,
-              ),
-              itemBuilder: (_, int index) => _colorDot(_palette[index]),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w),
             child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+              child: Column(
                 children: <Widget>[
-                  _toolCircle(
-                    icon: Icons.pan_tool_alt_outlined,
-                    selected: !_eraserMode,
-                    onTap: () => setState(() => _eraserMode = false),
-                    isLandscape: isLandscape,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          children: _palette
+                              .map(
+                                (Color color) => Padding(
+                                  padding: EdgeInsets.only(bottom: 8.h),
+                                  child: _colorDot(color),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              'Shades',
+                              style: TextStyle(
+                                fontSize: (isLandscape ? 10 : 12).sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            ..._shadesForColor(_selectedBaseColor).map(
+                              (Color shade) => Padding(
+                                padding: EdgeInsets.only(bottom: 8.h),
+                                child: _shadeDot(shade),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(height: 8.h),
                   _toolCircle(
                     icon: Icons.edit,
                     selected: !_eraserMode,
@@ -134,7 +148,7 @@ class _DrawScreenState extends State<DrawScreen> {
                     }),
                     isLandscape: isLandscape,
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(height: 8.h),
                   _toolCircle(
                     icon: Icons.auto_fix_normal,
                     selected: _eraserMode,
@@ -144,10 +158,18 @@ class _DrawScreenState extends State<DrawScreen> {
                     }),
                     isLandscape: isLandscape,
                   ),
-                  SizedBox(width: 8.w),
-                  _toolCircle(icon: Icons.undo, onTap: _undoStroke, isLandscape: isLandscape),
-                  SizedBox(width: 8.w),
-                  _toolCircle(icon: Icons.clear, onTap: _clearAll, isLandscape: isLandscape),
+                  SizedBox(height: 8.h),
+                  _toolCircle(
+                    icon: Icons.undo,
+                    onTap: _undoStroke,
+                    isLandscape: isLandscape,
+                  ),
+                  SizedBox(height: 8.h),
+                  _toolCircle(
+                    icon: Icons.clear,
+                    onTap: _clearAll,
+                    isLandscape: isLandscape,
+                  ),
                 ],
               ),
             ),
@@ -158,16 +180,23 @@ class _DrawScreenState extends State<DrawScreen> {
   }
 
   Widget _colorDot(Color color) {
-    final bool selected = !_eraserMode && _selectedColor == color;
+    final bool selected = _selectedBaseColor == color;
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final double dotSize = (isLandscape ? 28 : 36).w;
     return GestureDetector(
       onTap: () {
+        final List<Color> shades = _shadesForColor(color);
         setState(() {
-          _selectedColor = color;
+          _selectedBaseColor = color;
+          _selectedColor = shades[2];
           _eraserMode = false;
           _strokeWidth = 5;
         });
       },
       child: Container(
+        width: dotSize,
+        height: dotSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: color,
@@ -178,6 +207,41 @@ class _DrawScreenState extends State<DrawScreen> {
         ),
       ),
     );
+  }
+
+  Widget _shadeDot(Color shade) {
+    final bool selected = !_eraserMode && _selectedColor == shade;
+    final bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final double dotSize = (isLandscape ? 24 : 32).w;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedColor = shade;
+          _eraserMode = false;
+          _strokeWidth = 5;
+        });
+      },
+      child: Container(
+        width: dotSize,
+        height: dotSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: shade,
+          border: Border.all(
+            color: selected ? Colors.white : Colors.transparent,
+            width: 3,
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Color> _shadesForColor(Color baseColor) {
+    final HSLColor hsl = HSLColor.fromColor(baseColor);
+    return <double>[0.22, 0.34, hsl.lightness, 0.66, 0.78].map((double lightness) {
+      return hsl.withLightness(lightness.clamp(0.0, 1.0)).toColor();
+    }).toList();
   }
 
   Widget _toolCircle({

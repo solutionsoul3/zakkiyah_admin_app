@@ -11,15 +11,24 @@ class AppScreenHeader extends StatelessWidget {
     this.topBarHeight = 64,
     this.topBarPadding = const EdgeInsets.symmetric(horizontal: 12),
     this.greetingText = 'Good Morning Zakkiyah!',
+    this.enableBackArrow = true,
+    this.onSoundIconTap,
+    this.forceShowSoundIcon = false,
+    this.forceActiveSoundIcon = false,
   });
 
   final Widget titleContent;
   final double topBarHeight;
   final EdgeInsetsGeometry topBarPadding;
   final String greetingText;
+  final bool enableBackArrow;
+  final Future<void> Function()? onSoundIconTap;
+  final bool forceShowSoundIcon;
+  final bool forceActiveSoundIcon;
 
   @override
   Widget build(BuildContext context) {
+    final bool canPop = Navigator.of(context).canPop();
     return Column(
       children: <Widget>[
         Container(
@@ -28,6 +37,13 @@ class AppScreenHeader extends StatelessWidget {
           padding: topBarPadding,
           child: Row(
             children: <Widget>[
+              if (enableBackArrow && canPop)
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  color: Colors.white,
+                  tooltip: 'Back',
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               Expanded(
                 child: IconTheme(
                   data: const IconThemeData(color: Colors.white),
@@ -66,22 +82,41 @@ class AppScreenHeader extends StatelessWidget {
               Text(greetingText, style: TextStyle(fontSize: 18.sp, color: Colors.black)),
               const Spacer(),
               ValueListenableBuilder<bool>(
-                valueListenable: VoiceService.instance.isMutedNotifier,
-                builder: (_, bool isMuted, __) {
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(20.r),
-                    onTap: () async {
-                      await VoiceService.instance.toggleMute();
+                valueListenable: VoiceService.instance.showSoundIconNotifier,
+                builder: (_, bool showSoundIcon, __) {
+                  if (!showSoundIcon && !forceShowSoundIcon) {
+                    return const SizedBox.shrink();
+                  }
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: VoiceService.instance.isMutedNotifier,
+                    builder: (_, bool isMuted, __) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20.r),
+                            onTap: () async {
+                              if (onSoundIconTap != null) {
+                                await onSoundIconTap!();
+                                return;
+                              }
+                              await VoiceService.instance.toggleMute();
+                            },
+                            child: Icon(
+                              (isMuted && !forceActiveSoundIcon)
+                                  ? Icons.volume_off_outlined
+                                  : Icons.volume_up_outlined,
+                              size: 30.w,
+                              color: Colors.black,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                        ],
+                      );
                     },
-                    child: Icon(
-                      isMuted ? Icons.volume_off_outlined : Icons.volume_up_outlined,
-                      size: 30.w,
-                      color: Colors.black,
-                    ),
                   );
                 },
               ),
-              SizedBox(width: 8.w),
               Icon(Icons.help_outline, size: 30.w, color: Colors.black),
             ],
           ),

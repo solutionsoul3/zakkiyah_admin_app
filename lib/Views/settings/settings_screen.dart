@@ -5,6 +5,7 @@ import 'package:zakkiyah_admin_app/Routes/routes.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
 import 'package:zakkiyah_admin_app/controllers/home_apps_controller.dart';
 import 'package:zakkiyah_admin_app/controllers/theme_controller.dart';
+import 'package:zakkiyah_admin_app/services/voice_service.dart';
 import 'package:zakkiyah_admin_app/widgets/menu_drawer_button.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
 
@@ -58,6 +59,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _showScrollbarWhenScrolling = true;
   bool _enableSwipeNavigation = true;
   bool _shareUsageData = true;
+  bool _enableAppSound = true;
+  bool _showSoundIcon = true;
   double _tapSound = 0.12;
   double _messageWindowMode = 0.95;
   double _voiceSpeed = 0.90;
@@ -74,6 +77,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _selectedTab = widget.initialTab;
     _theme = _themeController.isDarkMode ? 'Dark' : 'Light';
+    _enableAppSound = !VoiceService.instance.isMuted;
+    _showSoundIcon = VoiceService.instance.showSoundIcon;
   }
 
   @override
@@ -752,6 +757,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Enable App Sound'),
+                value: _enableAppSound,
+                onChanged: (bool value) async {
+                  setState(() => _enableAppSound = value);
+                  await VoiceService.instance.setMuted(!value);
+                },
+              ),
+
+              SizedBox(height: 8.h),
               const Text('Volume'),
               Slider(value: 0.80, onChanged: (_) {}),
               SizedBox(height: 8.h),

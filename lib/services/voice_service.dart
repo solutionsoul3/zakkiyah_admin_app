@@ -9,8 +9,10 @@ class VoiceService {
   final FlutterTts _tts = FlutterTts();
   bool _isInitialized = false;
   final ValueNotifier<bool> isMutedNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> showSoundIconNotifier = ValueNotifier<bool>(true);
 
   bool get isMuted => isMutedNotifier.value;
+  bool get showSoundIcon => showSoundIconNotifier.value;
 
   Future<void> _ensureInitialized() async {
     if (_isInitialized) return;
@@ -20,8 +22,8 @@ class VoiceService {
     _isInitialized = true;
   }
 
-  Future<void> speak(String text) async {
-    if (isMuted) return;
+  Future<void> speak(String text, {bool ignoreMute = false}) async {
+    if (isMuted && !ignoreMute) return;
     final String value = text.trim();
     if (value.isEmpty) return;
 
@@ -43,5 +45,9 @@ class VoiceService {
     if (!next) {
       await speak('Voice on');
     }
+  }
+
+  void setShowSoundIcon(bool value) {
+    showSoundIconNotifier.value = value;
   }
 }

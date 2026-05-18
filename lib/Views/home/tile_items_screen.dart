@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zakkiyah_admin_app/constants/images/images.dart';
+import 'package:zakkiyah_admin_app/services/voice_service.dart';
 import 'package:zakkiyah_admin_app/widgets/app_menu_drawer.dart';
 import 'package:zakkiyah_admin_app/widgets/app_screen_header.dart';
 import 'package:zakkiyah_admin_app/widgets/responsive_frame.dart';
@@ -32,6 +33,28 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
   int _currentPage = 0;
   bool _isEditing = false;
   static const int _tilesPerPage = 8;
+
+  int _getCrossAxisCount(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    final double width = media.size.width;
+    final bool isLandscape = media.orientation == Orientation.landscape;
+
+    if (width >= 1200) return isLandscape ? 6 : 5;
+    if (width >= 900) return isLandscape ? 5 : 4;
+    if (width >= 700) return isLandscape ? 4 : 3;
+    return 2;
+  }
+
+  double _getChildAspectRatio(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    final double width = media.size.width;
+    final bool isLandscape = media.orientation == Orientation.landscape;
+
+    if (width >= 1200) return isLandscape ? 0.88 : 0.82;
+    if (width >= 900) return isLandscape ? 0.9 : 0.84;
+    if (width >= 700) return isLandscape ? 0.92 : 0.86;
+    return isLandscape ? 0.95 : 0.68;
+  }
 
   @override
   void initState() {
@@ -91,10 +114,10 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
                             return GridView.builder(
                               itemCount: items.length,
                               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
+                                crossAxisCount: _getCrossAxisCount(context),
                                 crossAxisSpacing: 10.w,
                                 mainAxisSpacing: 10.h,
-                                childAspectRatio: 0.68,
+                                childAspectRatio: _getChildAspectRatio(context),
                               ),
                               itemBuilder: (_, int index) {
                                 final int actualIndex = (pageIndex * _tilesPerPage) + index;
@@ -119,83 +142,108 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isMediaScreen = widget.title.toLowerCase() == 'media';
     final bool canModifyItem = _isEditing && item.isCustom;
+    final bool isTablet = MediaQuery.of(context).size.width >= 700;
     return VoiceTap(
       announceText: item.title,
       onTap: () async {},
       borderRadius: BorderRadius.circular(14.r),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF202020) : const Color(0xFFFAFAFA),
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-        child: Column(
-          children: <Widget>[
-            if (canModifyItem)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-                child: Row(
-                  children: <Widget>[
-                    _circleAction(
-                      color: Colors.red,
-                      icon: Icons.delete,
-                      announceText: 'Delete ${item.title}',
-                      onTap: () => _deleteItem(index),
-                    ),
-                    const Spacer(),
-                    _circleAction(
-                      color: Colors.black,
-                      icon: Icons.edit,
-                      announceText: 'Edit ${item.title}',
-                      onTap: () => _editItem(index),
-                    ),
-                  ],
-                ),
-              )
-            else
-              SizedBox(height: 10.h),
-            Expanded(
-              child: isMediaScreen
-                  ? _buildMediaPreview(item.title)
-                  : Center(
-                      child: Image.asset(
-                        item.imagePath ?? AppImages.shapes,
-                        width: 120.w,
-                        height: 120.h,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => Icon(
-                          Icons.image_outlined,
-                          color: isDark ? Colors.white54 : Colors.black45,
-                          size: 34.w,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double cellWidth = constraints.maxWidth;
+          final double cellHeight = constraints.maxHeight;
+          final double labelMinHeight = isTablet ? 36 : 40;
+          final double editBarHeight = canModifyItem ? 40 : (isTablet ? 6 : 10);
+          final double imageAreaHeight =
+              (cellHeight - labelMinHeight - editBarHeight).clamp(56, cellHeight * 0.72);
+          final double imageSize =
+              (imageAreaHeight - 8).clamp(48, cellWidth * 0.78);
+          final double labelFontSize =
+              (cellWidth * 0.09).clamp(isTablet ? 12.0 : 13.0, 16.0);
+
+          return Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF202020) : const Color(0xFFFAFAFA),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Column(
+              children: <Widget>[
+                if (canModifyItem)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                    child: Row(
+                      children: <Widget>[
+                        _circleAction(
+                          color: Colors.red,
+                          icon: Icons.delete,
+                          announceText: 'Delete ${item.title}',
+                          onTap: () => _deleteItem(index),
                         ),
-                      ),
+                        const Spacer(),
+                        _circleAction(
+                          color: Colors.black,
+                          icon: Icons.edit,
+                          announceText: 'Edit ${item.title}',
+                          onTap: () => _editItem(index),
+                        ),
+                      ],
                     ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 8.h),
-              decoration: BoxDecoration(
-                color: isMediaScreen
-                    ? _mediaLabelBackground(item.title)
-                    : (isDark ? const Color(0xFF3C3C3C) : const Color(0xFFF0F0F0)),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(14.r),
-                  bottomRight: Radius.circular(14.r),
+                  )
+                else
+                  SizedBox(height: editBarHeight),
+                SizedBox(
+                  height: imageAreaHeight,
+                  child: isMediaScreen
+                      ? _buildMediaPreview(item.title, imageSize)
+                      : Center(
+                          child: Image.asset(
+                            item.imagePath ?? AppImages.shapes,
+                            width: imageSize,
+                            height: imageSize,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => Icon(
+                              Icons.image_outlined,
+                              color: isDark ? Colors.white54 : Colors.black45,
+                              size: imageSize * 0.35,
+                            ),
+                          ),
+                        ),
                 ),
-              ),
-              child: Text(
-                item.title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                  color: isMediaScreen
-                      ? const Color(0xFF2F3A4A)
-                      : (isDark ? Colors.white : Colors.black),
+                Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(minHeight: labelMinHeight),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: cellWidth < 110 ? 4 : 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isMediaScreen
+                        ? _mediaLabelBackground(item.title)
+                        : (isDark ? const Color(0xFF3C3C3C) : const Color(0xFFF0F0F0)),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(14.r),
+                      bottomRight: Radius.circular(14.r),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    item.title,
+                    maxLines: isTablet ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: labelFontSize,
+                      fontWeight: FontWeight.w500,
+                      height: 1.15,
+                      color: isMediaScreen
+                          ? const Color(0xFF2F3A4A)
+                          : (isDark ? Colors.white : Colors.black),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -219,8 +267,9 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     }
   }
 
-  Widget _buildMediaPreview(String title) {
+  Widget _buildMediaPreview(String title, double size) {
     final String key = title.toLowerCase();
+    final double dotSize = (size * 0.22).clamp(18, 32);
     final Color frameColor = key == 'albums' || key == 'audio'
         ? const Color(0xFFFFE7A8)
         : key == 'drawing'
@@ -240,15 +289,15 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     if (key == 'download' || key == 'trash') {
       return Center(
         child: Container(
-          width: 120.w,
-          height: 120.h,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             color: frameColor,
             borderRadius: BorderRadius.circular(16.r),
           ),
           child: Icon(
             key == 'download' ? Icons.download_rounded : Icons.delete_outline_rounded,
-            size: 48.w,
+            size: size * 0.4,
             color: key == 'download' ? const Color(0xFF2E7DFF) : const Color(0xFF7B8A9D),
           ),
         ),
@@ -257,29 +306,29 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
 
     return Center(
       child: Container(
-        width: 120.w,
-        height: 120.h,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: frameColor,
           borderRadius: BorderRadius.circular(16.r),
         ),
-        padding: EdgeInsets.all(10.w),
+        padding: EdgeInsets.all(size * 0.08),
         child: Wrap(
-          spacing: 8.w,
-          runSpacing: 8.h,
+          spacing: dotSize * 0.25,
+          runSpacing: dotSize * 0.25,
           alignment: WrapAlignment.center,
           children: List<Widget>.generate(
             6,
             (int i) => Container(
-              width: 28.w,
-              height: 28.h,
+              width: dotSize,
+              height: dotSize,
               decoration: BoxDecoration(
                 color: dots[i % dots.length],
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 1.6),
               ),
               child: key == 'videos'
-                  ? Icon(Icons.play_arrow_rounded, size: 14.w, color: Colors.white)
+                  ? Icon(Icons.play_arrow_rounded, size: dotSize * 0.5, color: Colors.white)
                   : null,
             ),
           ),
@@ -345,6 +394,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
       case 'talk':
         return AppImages.talk;
       case 'schedule':
+      case 'calendar':
         return AppImages.schedule;
       case 'type':
         return AppImages.type;
@@ -629,6 +679,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
         ),
       );
     });
+    VoiceService.instance.speak('Added New Item');
   }
 
   Future<void> _editItem(int index) async {
@@ -651,6 +702,7 @@ class _TileItemsScreenState extends State<TileItemsScreen> {
     if (updated == null || updated.isEmpty) return;
     _captureStateForUndo();
     setState(() => _items[index] = _items[index].copyWith(title: updated));
+    await VoiceService.instance.speak(updated);
   }
 
   void _undo() {
